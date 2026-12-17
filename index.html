@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GLEIPNIR v7 · Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;800;900&family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--primary:#8b5cf6;--primary-dark:#6d28d9;--glow:rgba(139,92,246,.4);--glow-strong:rgba(139,92,246,.6);--card:rgba(20,15,35,.7);--border:rgba(139,92,246,.15);--border-glow:rgba(139,92,246,.3);--text:#f1f5f9;--muted:#94a3b8;--radius:20px;--radius-sm:14px;--shadow:0 15px 50px rgba(0,0,0,.6);--shadow-glow:0 15px 50px rgba(139,92,246,.15);--font-mono:'JetBrains Mono',monospace;--font-display:'Orbitron',sans-serif;--bg:#08080f}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;position:relative}
+#bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 20% 50%,rgba(139,92,246,.08) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(139,92,246,.05) 0%,transparent 50%);animation:bgPulse 8s ease-in-out infinite alternate}
+@keyframes bgPulse{0%{opacity:.5}100%{opacity:1}}
+.login-page{display:none;align-items:center;justify-content:center;min-height:100vh;padding:20px;position:relative;z-index:1}
+.login-page.active{display:flex}
+.login-container{max-width:440px;width:100%;background:var(--card);backdrop-filter:blur(32px) saturate(1.5);-webkit-backdrop-filter:blur(32px) saturate(1.5);border-radius:var(--radius);border:1px solid var(--border);padding:40px 32px;box-shadow:var(--shadow),0 0 100px var(--glow);animation:loginFade .8s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+@keyframes loginFade{0%{opacity:0;transform:translateY(40px) scale(.96)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.login-container .logo{text-align:center;font-family:var(--font-display);font-size:34px;font-weight:900;letter-spacing:6px;background:linear-gradient(135deg,#a78bfa,var(--primary),var(--primary-dark));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:2px}
+.login-container .logo-sub{text-align:center;font-size:10px;color:var(--muted);letter-spacing:6px;text-transform:uppercase;margin-bottom:28px;font-weight:300}
+.login-container .server-status{font-size:11px;color:var(--muted);text-align:center;margin-bottom:20px;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(255,255,255,.02);padding:8px 16px;border-radius:30px;border:1px solid var(--border)}
+.login-container .status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;transition:all .3s}
+.login-container .status-dot.online{background:#10b981;box-shadow:0 0 25px rgba(16,185,129,.5);animation:dotPulse 1.5s ease-in-out infinite}
+.login-container .status-dot.offline{background:#ef4444;box-shadow:0 0 25px rgba(239,68,68,.4);animation:dotPulse .8s ease-in-out infinite}
+.login-container .status-dot.checking{background:#fbbf24;box-shadow:0 0 25px rgba(251,191,36,.4);animation:dotPulse .6s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.7}}
+.login-container .form-group{margin-bottom:18px}
+.login-container .form-group label{display:block;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.login-container .form-group input{width:100%;padding:16px 20px;background:rgba(255,255,255,.04);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:#fff;font-size:15px;outline:none;font-family:inherit}
+.login-container .form-group input:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--glow);background:rgba(255,255,255,.06)}
+.login-container .btn-primary{width:100%;padding:18px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border:none;border-radius:var(--radius-sm);color:#fff;font-weight:700;font-size:16px;cursor:pointer;font-family:inherit;box-shadow:0 4px 35px var(--glow);letter-spacing:1px}
+.login-container .btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.login-container .loading-spinner{display:inline-block;width:22px;height:22px;border:2.5px solid rgba(255,255,255,.15);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;margin-right:12px;vertical-align:middle}
+@keyframes spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.login-container .error-msg{color:#ef4444;font-size:12px;text-align:center;margin-top:14px;min-height:20px;font-weight:500}
+.login-container .success-msg{color:#10b981;font-size:12px;text-align:center;margin-top:14px;min-height:20px;font-weight:500}
+.main-app{display:none;padding:16px 16px 100px 16px;max-width:560px;margin:0 auto;min-height:100vh;position:relative;z-index:1}
+.main-app.active{display:block}
+.header{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 18px 4px}
+.header .logo{font-family:var(--font-display);font-size:22px;font-weight:800;letter-spacing:4px;background:linear-gradient(135deg,#a78bfa,var(--primary),var(--primary-dark));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header .back-btn{font-size:20px;color:var(--muted);cursor:pointer;display:none;padding:10px;border-radius:14px;background:rgba(255,255,255,.02);border:1px solid transparent}
+.header .back-btn.visible{display:block}
+.header-actions{display:flex;gap:10px;align-items:center}
+.theme-picker-wrapper{position:relative;display:inline-block}
+.theme-toggle-btn{width:40px;height:40px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.02);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.theme-toggle-btn .current-color{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.1)}
+.color-popup{position:absolute;top:50px;right:0;background:var(--card);backdrop-filter:blur(32px);border:1px solid var(--border);border-radius:var(--radius-sm);padding:20px;display:none;z-index:100;min-width:220px;box-shadow:0 15px 60px rgba(0,0,0,.7)}
+.color-popup.open{display:block}
+.color-popup .popup-title{font-size:9px;text-transform:uppercase;letter-spacing:3px;color:var(--muted);margin-bottom:8px;text-align:center;font-weight:600}
+.color-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.color-option{width:36px;height:36px;border-radius:50%;border:2.5px solid transparent;cursor:pointer;position:relative}
+.color-option.active{border-color:#fff;box-shadow:0 0 35px rgba(255,255,255,.2)}
+.bug-toggle{display:flex;background:rgba(255,255,255,.02);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-bottom:16px}
+.bug-toggle .toggle-btn{flex:1;padding:16px;text-align:center;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;border:none;background:transparent;font-family:inherit}
+.bug-toggle .toggle-btn.active{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 4px 30px var(--glow)}
+.bug-scroll-wrapper{overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:4px 0 12px 0;margin:0 -4px;-webkit-overflow-scrolling:touch}
+.bug-scroll-wrapper::-webkit-scrollbar{height:3px}
+.bug-scroll-wrapper::-webkit-scrollbar-thumb{background:var(--primary);border-radius:10px}
+.bug-scroll-inner{display:inline-flex;gap:10px;padding:0 4px}
+.bug-select-item-h{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:100px;padding:14px 20px;background:rgba(255,255,255,.02);border:1.5px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;text-align:center;flex-shrink:0}
+.bug-select-item-h.active{border-color:var(--primary);background:rgba(139,92,246,.06);box-shadow:0 0 50px var(--glow)}
+.bug-select-item-h .b-name{font-weight:700;font-size:12px}
+.bug-select-item-h .b-id{font-size:9px;color:var(--muted);font-family:var(--font-mono);margin-top:2px}
+.sender-input-row{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.sender-input-row input{flex:1;padding:12px 16px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:var(--radius-sm);color:#fff;font-size:13px;outline:none;font-family:inherit;min-width:100px}
+.sender-input-row input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--glow)}
+.sender-input-row button{padding:12px 22px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border:none;border-radius:var(--radius-sm);color:#fff;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 25px var(--glow)}
+.sender-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.sender-item{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(255,255,255,.02);border-radius:var(--radius-sm);border:1px solid var(--border)}
+.sender-item .sender-name{font-weight:600;font-size:13px}
+.sender-item .sender-number{font-size:11px;color:var(--muted);font-family:var(--font-mono)}
+.sender-item .sender-status{font-size:9px;padding:2px 14px;border-radius:30px;font-weight:600}
+.sender-item .sender-status.active{background:rgba(16,185,129,.12);color:#10b981}
+.sender-item .sender-status.pending{background:rgba(251,191,36,.12);color:#fbbf24}
+.sender-item .sender-del{color:#ef4444;cursor:pointer;font-size:14px;margin-left:10px;padding:4px 8px;border-radius:6px}
+.sender-empty{text-align:center;padding:24px;color:var(--muted);font-size:13px}
+.sender-actions{display:flex;gap:10px;margin-top:10px}
+.sender-actions .btn-sm{flex:1;padding:12px;border-radius:var(--radius-sm);border:none;font-weight:600;font-size:12px;cursor:pointer;font-family:inherit}
+.sender-actions .btn-sm.primary{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 4px 25px var(--glow)}
+.sender-actions .btn-sm.outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.glass-card{background:var(--card);backdrop-filter:blur(24px);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.input-glow{width:100%;padding:14px 18px;background:rgba(255,255,255,.04);border:1.5px solid var(--border);border-radius:var(--radius-sm);color:#fff;font-size:14px;outline:none;font-family:inherit;margin-top:8px}
+.input-glow:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--glow)}
+.btn-glow{padding:14px 28px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));border:none;border-radius:var(--radius-sm);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;box-shadow:0 4px 35px var(--glow);display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn-glow.w-full{width:100%}
+.btn-glow.outline{background:transparent;border:1.5px solid var(--border);box-shadow:none;color:var(--text)}
+.btn-glow.danger{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 4px 35px rgba(239,68,68,.3)}
+.gateway-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.gateway-header .left{display:flex;align-items:center;gap:16px}
+.gateway-header .left .icon-box{width:50px;height:50px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:16px;display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:22px}
+.gateway-header .left h2{font-size:18px;font-weight:700}
+.gateway-header .left p{font-size:12px;color:var(--muted);margin-top:2px}
+.gateway-header .badge-owner{padding:6px 18px;border:1px solid var(--border);border-radius:30px;font-size:10px;font-weight:700;color:var(--primary);background:rgba(139,92,246,.06);text-transform:uppercase;letter-spacing:1.5px}
+.gateway-list{display:flex;flex-direction:column;gap:12px}
+.gateway-item{display:flex;align-items:center;gap:16px;padding:18px 22px;background:var(--card);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer}
+.gateway-item .g-icon{width:50px;height:50px;background:rgba(139,92,246,.06);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--primary);flex-shrink:0}
+.gateway-item .g-info h3{font-size:15px;font-weight:600;margin-bottom:2px}
+.gateway-item .g-info p{font-size:11px;color:var(--muted)}
+.gateway-item .g-arrow{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.03);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;margin-left:auto}
+.account-card{display:flex;align-items:center;gap:18px;padding:18px 22px;background:var(--card);backdrop-filter:blur(20px);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:16px}
+.account-avatar{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:#08080f;font-family:var(--font-display);flex-shrink:0}
+.account-info .name{font-size:18px;font-weight:700;font-family:var(--font-display);letter-spacing:1px}
+.account-info .role{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px;margin-top:4px}
+.account-info .role .badge{padding:2px 14px;border-radius:30px;font-size:9px;font-weight:700;background:rgba(16,185,129,.1);color:#10b981;border:1px solid rgba(16,185,129,.1)}
+.account-info .session{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px;opacity:.6}
+.account-info .expiry{font-family:var(--font-mono);font-size:10px;color:#fbbf24;margin-top:1px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:18px;border:1px solid var(--border);text-align:center}
+.stat-card .num{font-size:26px;font-weight:900;font-family:var(--font-display);color:var(--primary)}
+.stat-card .label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;margin-top:4px;font-family:var(--font-mono)}
+.toast-container{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:999;width:calc(100% - 32px);max-width:420px;pointer-events:none}
+.video-header{position:relative;border-radius:var(--radius);overflow:hidden;margin-bottom:20px;border:1px solid var(--border);box-shadow:var(--shadow),0 0 80px var(--glow)}
+.video-header video{width:100%;border-radius:var(--radius);max-height:180px;object-fit:cover}
+.video-header .overlay-text{position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,8,15,.85) 0%,rgba(8,8,15,.2) 40%,transparent 70%);display:flex;align-items:flex-end;padding:28px}
+.video-header .overlay-text .title{font-family:var(--font-display);font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 50px var(--glow);letter-spacing:6px}
+.video-header .overlay-text .title span{color:var(--primary)}
+.live-clock{font-family:var(--font-display);font-size:22px;letter-spacing:3px;text-align:center;padding:14px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:16px;color:var(--primary)}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.info-card{background:var(--card);border-radius:var(--radius-sm);padding:16px 18px;border:1px solid var(--border)}
+.info-card .label{font-family:var(--font-mono);font-size:9px;font-weight:600;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+.info-card .value{font-family:var(--font-display);font-size:16px;font-weight:800;margin-top:4px}
+.weather-widget{display:flex;align-items:center;gap:18px;padding:18px 22px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:16px}
+.weather-icon{font-size:48px;color:#fbbf24;text-shadow:0 0 40px rgba(251,191,36,.2)}
+.weather-info{flex:1}
+.weather-temp{font-size:30px;font-weight:900;font-family:var(--font-display);letter-spacing:1px}
+.weather-desc{font-size:13px;color:var(--muted);margin-top:2px}
+.weather-details{display:flex;gap:14px;margin-top:6px;flex-wrap:wrap}
+.weather-details span{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted)}
+.sholat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.sholat-item{text-align:center;padding:12px 4px;background:rgba(255,255,255,.02);border-radius:12px;border:1px solid var(--border)}
+.sholat-item .sholat-name{font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:600}
+.sholat-item .sholat-time{font-family:var(--font-mono);font-size:15px;font-weight:700;margin-top:2px}
+.sholat-item .sholat-time.next{color:#fbbf24}
+.sholat-item .sholat-time.current{color:#10b981}
+.sholat-item .sholat-time.passed{color:var(--muted);opacity:.4}
+.sholat-next{grid-column:span 5;text-align:center;font-size:11px;color:var(--muted);padding:10px;border-radius:12px;background:rgba(251,191,36,.04);border:1px solid rgba(251,191,36,.06)}
+.sholat-next strong{color:#fbbf24}
+.vinyl-container{display:flex;align-items:center;gap:24px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:20px 24px;margin-bottom:16px;min-height:180px;position:relative;overflow:hidden}
+.vinyl-record{width:140px;height:140px;border-radius:50%;background:linear-gradient(135deg,#1a1a2e,#0f0f1a);position:relative;flex-shrink:0;box-shadow:0 0 40px rgba(0,0,0,.6),inset 0 0 30px rgba(0,0,0,.4)}
+.vinyl-record.spinning{animation:vinylSpin 2s linear infinite}
+@keyframes vinylSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.vinyl-record .vinyl-label{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;box-shadow:0 0 30px var(--glow);z-index:2}
+.vinyl-record .vinyl-groove{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,255,255,.03);pointer-events:none}
+.vinyl-record .vinyl-groove:nth-child(2){width:100px;height:100px}
+.vinyl-record .vinyl-groove:nth-child(3){width:120px;height:120px}
+.vinyl-record .vinyl-groove:nth-child(4){width:80px;height:80px}
+.vinyl-arm{width:4px;height:80px;background:linear-gradient(180deg,#888,#444);position:absolute;top:10px;right:30px;transform-origin:bottom center;transform:rotate(-30deg);border-radius:4px;opacity:.6}
+.vinyl-info{flex:1;min-width:0}
+.vinyl-title{font-size:18px;font-weight:700;font-family:var(--font-display);letter-spacing:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vinyl-artist{font-size:13px;color:var(--muted);margin-top:2px}
+.vinyl-progress{margin-top:12px}
+.vinyl-progress-bar{width:100%;height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.vinyl-progress-fill{height:100%;background:linear-gradient(90deg,var(--primary),#a78bfa);border-radius:4px;transition:width .3s}
+.vinyl-time{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-top:4px}
+.vinyl-controls{display:flex;align-items:center;gap:16px;margin-top:12px}
+.vinyl-btn{background:transparent;border:none;color:var(--text);font-size:18px;cursor:pointer;padding:8px;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.vinyl-play-btn{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#08080f;box-shadow:0 0 30px var(--glow);width:50px;height:50px;font-size:22px}
+.audio-player-custom{width:100%;margin-top:10px;background:rgba(0,0,0,.3);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:12px}
+.audio-player-custom audio{width:100%;height:40px;border-radius:8px;outline:none}
+.anime-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.anime-card{background:var(--card);border-radius:var(--radius-sm);border:1px solid var(--border);overflow:hidden;cursor:pointer}
+.anime-card .anime-cover{width:100%;height:120px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;font-size:40px;color:rgba(255,255,255,.3);background-size:cover;background-position:center}
+.anime-card .anime-info{padding:12px 14px}
+.anime-card .anime-info .a-title{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.anime-card .anime-info .a-meta{font-size:10px;color:var(--muted);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap}
+.anime-card .anime-info .a-meta span{background:rgba(255,255,255,.04);padding:1px 10px;border-radius:12px}
+.credits{text-align:center;padding:24px;background:var(--card);border-radius:var(--radius);border:1px solid var(--border);margin-top:16px}
+.credits .title{font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--primary);letter-spacing:4px}
+.credits .sub{font-size:12px;color:var(--muted);margin-top:4px;opacity:.6}
+.search-result-item{display:flex;align-items:center;gap:14px;padding:12px 16px;background:rgba(255,255,255,.02);border-radius:var(--radius-sm);border:1px solid var(--border);cursor:pointer;margin-bottom:8px}
+.search-result-item .s-cover{width:44px;height:44px;border-radius:8px;background:var(--primary);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;color:#08080f}
+.search-result-item .s-info .s-title{font-weight:600;font-size:13px}
+.search-result-item .s-info .s-artist{font-size:11px;color:var(--muted)}
+.search-result-item .s-dur{margin-left:auto;font-size:11px;color:var(--muted);font-family:var(--font-mono)}
+
+/* ===== SPLASH ===== */
+#splash-screen{position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;display:none;align-items:center;justify-content:center;background:#08080f;overflow:hidden}
+#splash-screen.active{display:flex}
+#splash-screen .splash-bg{position:absolute;top:0;left:0;width:100%;height:100%;background:radial-gradient(ellipse at center,rgba(139,92,246,.15) 0%,transparent 70%);animation:splashPulse 3s ease-in-out infinite}
+@keyframes splashPulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+#splash-screen video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:.3}
+#splash-screen .overlay{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:48px 40px;background:rgba(8,8,15,.55);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border-radius:40px;border:1px solid rgba(139,92,246,.15);box-shadow:0 0 100px rgba(139,92,246,.08),inset 0 0 100px rgba(139,92,246,.02);max-width:400px;width:90%;text-align:center}
+#splash-screen .overlay .glow-ring{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-dark));display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#08080f;box-shadow:0 0 60px var(--glow),0 0 120px rgba(139,92,246,.1);animation:ringPulse 2s ease-in-out infinite;font-family:var(--font-display)}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 60px var(--glow),0 0 120px rgba(139,92,246,.1)}50%{box-shadow:0 0 80px var(--glow-strong),0 0 160px rgba(139,92,246,.2)}}
+#splash-screen .overlay .title{font-family:var(--font-display);font-size:40px;font-weight:900;letter-spacing:10px;background:linear-gradient(135deg,#a78bfa,#8b5cf6,#6d28d9,#a78bfa);background-size:300% 300%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradientShift 3s ease-in-out infinite;line-height:1.1;margin-top:4px}
+@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+#splash-screen .overlay .sub{font-size:10px;color:var(--muted);letter-spacing:8px;text-transform:uppercase;font-weight:300}
+#splash-screen .overlay .skip{margin-top:12px;padding:14px 44px;border:1px solid var(--border);border-radius:40px;font-size:11px;font-weight:700;letter-spacing:3px;color:var(--muted);cursor:pointer;transition:all .4s;background:rgba(255,255,255,.02);text-transform:uppercase;position:relative;overflow:hidden}
+#splash-screen .overlay .skip:hover{border-color:var(--primary);color:#fff;box-shadow:0 0 60px var(--glow);transform:scale(1.03)}
+#splash-screen .overlay .version{font-size:9px;color:var(--muted);opacity:.4;letter-spacing:2px;margin-top:4px}
+</style>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+
+<div id="splash-screen">
+  <div class="splash-bg"></div>
+  <video id="splash-video" src="https://ik.imagekit.io/fahqmw0ee/VID-20260705-WA0096.mp4" muted playsinline></video>
+  <div class="overlay">
+    <div class="glow-ring">G</div>
+    <div class="title">GLEIPNIR</div>
+    <div class="sub">ALERGI APK AMPAS</div>
+    <div class="skip" onclick="skipSplash()">LEWATI</div>
+    <div class="version">v7.0 · PREMIUM</div>
+  </div>
+</div>
+
+<div class="login-page active" id="loginPage">
+  <div class="login-container">
+    <div class="logo">GLEIPNIR</div>
+    <div class="logo-sub">ALERGI APK AMPAS</div>
+    <div id="serverStep">
+      <div style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:14px;letter-spacing:2px;text-transform:uppercase;">Pilih Server</div>
+      <div id="serverList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+        <div style="text-align:center;color:var(--muted);font-size:12px;padding:20px;">⏳ Memuat daftar server...</div>
+      </div>
+      <button class="btn-primary" onclick="loadServerList()" style="background:transparent;border:1.5px solid var(--border);box-shadow:none;color:var(--text);font-size:12px;padding:12px;"><i class="fas fa-sync"></i> Reload Server</button>
+    </div>
+    <div id="loginStep" style="display:none;">
+      <div class="server-status" id="serverStatus">
+        <span class="status-dot checking" id="statusDot"></span>
+        <span id="statusText">Mengecek server...</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:11px;color:var(--muted);">
+        <span>Server: <b id="selectedServerName" style="color:var(--primary);">-</b></span>
+        <span onclick="backToServerStep()" style="cursor:pointer;color:var(--primary);text-decoration:underline;">Ganti Server</span>
+      </div>
+      <div id="authForm">
+        <div class="form-group"><label>Username</label><input type="text" id="usernameInput" placeholder="username" autocomplete="username"></div>
+        <div class="form-group"><label>Password</label><input type="password" id="passwordInput" placeholder="•••••••" autocomplete="current-password"></div>
+        <button class="btn-primary" id="authBtn" onclick="handleAuth()"><i class="fas fa-arrow-right"></i> Sign in</button>
+      </div>
+      <div id="messageArea" class="error-msg"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-app" id="mainApp">
+  <div class="header">
+    <i class="fas fa-bars menu-btn" style="font-size:22px;color:var(--text);padding:10px;border-radius:14px;background:rgba(255,255,255,.02);"></i>
+    <div class="logo">GLEIPNIR</div>
+    <div class="header-actions">
+      <div class="theme-picker-wrapper">
+        <div class="theme-toggle-btn" onclick="toggleThemePopup()"><div class="current-color" id="themeCurrentColor" style="background:var(--primary);"></div></div>
+        <div class="color-popup" id="colorPopup"><div class="popup-title">PILIH TEMA</div><div class="color-grid" id="colorGrid"></div></div>
+      </div>
+      <div class="back-btn" id="backBtn" onclick="goBack()" style="display:none;"><i class="fas fa-arrow-left"></i></div>
+    </div>
+  </div>
+  <div id="pageContent"></div>
+  <div class="bottom-nav" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:50;width:calc(100% - 32px);max-width:500px;height:68px;background:rgba(10,10,18,.88);backdrop-filter:blur(32px);border:1px solid var(--border);border-radius:24px;display:flex;align-items:center;justify-content:space-around;padding:0 6px;">
+    <button class="nav-item active" data-page="home" onclick="navigateTo('home')" style="background:transparent;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;font-weight:600;cursor:pointer;padding:8px 12px;font-family:inherit;"><i class="fas fa-home" style="font-size:18px;"></i><span>Home</span></button>
+    <button class="nav-item" data-page="whatsapp" onclick="navigateTo('whatsapp')" style="background:transparent;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;font-weight:600;cursor:pointer;padding:8px 12px;font-family:inherit;"><i class="fab fa-whatsapp" style="font-size:18px;"></i><span>WA</span></button>
+    <button class="nav-item" data-page="tools" onclick="navigateTo('tools')" style="background:transparent;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;font-weight:600;cursor:pointer;padding:8px 12px;font-family:inherit;"><i class="fas fa-tools" style="font-size:18px;"></i><span>Tools</span></button>
+    <button class="nav-item" data-page="admin" onclick="navigateTo('admin')" style="background:transparent;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;font-weight:600;cursor:pointer;padding:8px 12px;font-family:inherit;"><i class="fas fa-crown" style="font-size:18px;"></i><span>Admin</span></button>
+    <button class="nav-item" data-page="chat" onclick="navigateTo('chat')" style="background:transparent;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:8px;font-weight:600;cursor:pointer;padding:8px 12px;font-family:inherit;"><i class="fas fa-comments" style="font-size:18px;"></i><span>Chat</span></button>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+const CONFIG_URL = 'https://appconfig-3stqy33x.manus.space/config.json';
+const SPLASH_VIDEO_URL = 'https://ik.imagekit.io/fahqmw0ee/VID-20260705-WA0096.mp4';
+const BANNER_VIDEO_URL = 'https://ik.imagekit.io/fahqmw0ee/VID-20260705-WA0096.mp4';
+
+let serverConfig = null;
+let serverUrl = localStorage.getItem('serverUrl') || '';
+let serverName = localStorage.getItem('serverName') || '';
+let isServerOnline = false;
+let ws = null;
+let deviceId = localStorage.getItem('device_id');
+if (!deviceId) { deviceId = 'web_' + Date.now() + '_' + Math.random().toString(36).substring(2, 8); localStorage.setItem('device_id', deviceId); }
+
+const state = {
+  page: 'home', subPage: null, selectedBug: 'lock', targetMode: 'phone',
+  selectedSender: null,
+  token: localStorage.getItem('token') || '',
+  username: localStorage.getItem('username') || '',
+  role: localStorage.getItem('role') || 'member',
+  expiredDate: localStorage.getItem('expiredDate') || '',
+  pairId: localStorage.getItem('pairId') || '',
+  serverName: localStorage.getItem('serverName') || '',
+  bugs: [], ddos: [], payloads: [], news: [],
+  senderList: JSON.parse(localStorage.getItem('senderList') || '[]'),
+  globalMessages: [],
+  songs: [
+    { name: 'That One Got Away', artists: 'katty perie', duration_ms: 210000, id: 'that_one_got_away', preview_url: 'https://cdn.imageurlgenerator.com/uploads/510c3603-e974-4426-820d-f86fa71e9c13.m4a' },
+    { name: 'Montagem Unknown', artists: 'Vanzz Project', duration_ms: 195000, id: 'montagem_unknown', preview_url: 'https://cdn.imageurlgenerator.com/uploads/dc66780d-a4c3-4508-b819-9bd015f2827c.m4a' },
+    { name: 'Montagem Buddha', artists: 'Vanzz Project', duration_ms: 180000, id: 'montagem_buddha', preview_url: 'https://cdn.imageurlgenerator.com/uploads/3e9c6e6b-1c97-4149-acf9-490d79419b66.m4a' }
+  ],
+  currentTrack: null, isPlaying: false,
+  animeList: [
+    { title: 'Solo Leveling', eps: 12, rating: 8.5, cover: 'https://cdn.myanimelist.net/images/anime/1920/135446.jpg' },
+    { title: 'Jujutsu Kaisen', eps: 24, rating: 8.7, cover: 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg' },
+    { title: 'One Piece', eps: 1100, rating: 9.0, cover: 'https://cdn.myanimelist.net/images/anime/6/73245.jpg' },
+    { title: 'Demon Slayer', eps: 26, rating: 8.6, cover: 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg' }
+  ]
+};
+
+function escapeHtml(t) { if (!t) return ''; const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+function formatDuration(ms) { const s = Math.floor(ms / 1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+
+function showToast(message, type='info') {
+  const c = document.getElementById('toastContainer'); if (!c) return;
+  const colors = { success:'#10b981', error:'#ef4444', warning:'#fbbf24', info:'#8b5cf6' };
+  const t = document.createElement('div');
+  t.style.cssText = `background:var(--card);backdrop-filter:blur(32px);border:1px solid var(--border);border-left:4px solid ${colors[type]||colors.info};border-radius:14px;padding:14px 18px;color:#fff;font-size:13px;font-weight:600;box-shadow:0 15px 60px rgba(0,0,0,.6);margin-bottom:10px;pointer-events:auto;`;
+  t.textContent = message; c.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},4000);
+}
+
+const themes = {
+  purple:{primary:'#8b5cf6',primaryDark:'#6d28d9',glow:'rgba(139,92,246,.4)',border:'rgba(139,92,246,.15)',bg:'#08080f',card:'rgba(20,15,35,.7)',type:'solid'},
+  blue:{primary:'#3b82f6',primaryDark:'#1d4ed8',glow:'rgba(59,130,246,.4)',border:'rgba(59,130,246,.15)',bg:'#0a0f1a',card:'rgba(15,23,42,.7)',type:'solid'},
+  green:{primary:'#10b981',primaryDark:'#059669',glow:'rgba(16,185,129,.4)',border:'rgba(16,185,129,.15)',bg:'#0a1410',card:'rgba(15,35,30,.7)',type:'solid'},
+  red:{primary:'#ef4444',primaryDark:'#dc2626',glow:'rgba(239,68,68,.4)',border:'rgba(239,68,68,.15)',bg:'#140a0a',card:'rgba(35,15,15,.7)',type:'solid'},
+  orange:{primary:'#f59e0b',primaryDark:'#d97706',glow:'rgba(245,158,11,.4)',border:'rgba(245,158,11,.15)',bg:'#14100a',card:'rgba(35,25,15,.7)',type:'solid'},
+  pink:{primary:'#ec4899',primaryDark:'#db2777',glow:'rgba(236,72,153,.4)',border:'rgba(236,72,153,.15)',bg:'#140a10',card:'rgba(35,15,25,.7)',type:'solid'},
+  cyan:{primary:'#06b6d4',primaryDark:'#0891b2',glow:'rgba(6,182,212,.4)',border:'rgba(6,182,212,.15)',bg:'#0a1014',card:'rgba(15,30,35,.7)',type:'solid'},
+  white:{primary:'#e2e8f0',primaryDark:'#cbd5e1',glow:'rgba(226,232,240,.3)',border:'rgba(226,232,240,.1)',bg:'#0f0f1a',card:'rgba(30,30,45,.7)',type:'solid'},
+  lime:{primary:'#84cc16',primaryDark:'#65a30d',glow:'rgba(132,204,22,.4)',border:'rgba(132,204,22,.15)',bg:'#0a1206',card:'rgba(20,35,15,.7)',type:'solid'},
+  indigo:{primary:'#6366f1',primaryDark:'#4f46e5',glow:'rgba(99,102,241,.4)',border:'rgba(99,102,241,.15)',bg:'#080a1a',card:'rgba(15,18,45,.7)',type:'solid'},
+  teal:{primary:'#14b8a6',primaryDark:'#0d9488',glow:'rgba(20,184,166,.4)',border:'rgba(20,184,166,.15)',bg:'#061214',card:'rgba(10,30,35,.7)',type:'solid'},
+  redblue:{primary:'linear-gradient(135deg,#ef4444,#3b82f6)',primaryDark:'#7c3aed',glow:'rgba(239,68,68,.35)',border:'rgba(239,68,68,.18)',bg:'#0f0812',card:'rgba(20,10,25,.7)',type:'gradient'},
+  purplegreen:{primary:'linear-gradient(135deg,#8b5cf6,#10b981)',primaryDark:'#6d28d9',glow:'rgba(139,92,246,.4)',border:'rgba(139,92,246,.15)',bg:'#080f0f',card:'rgba(15,25,20,.7)',type:'gradient'},
+  orangepink:{primary:'linear-gradient(135deg,#f59e0b,#ec4899)',primaryDark:'#d97706',glow:'rgba(245,158,11,.35)',border:'rgba(245,158,11,.15)',bg:'#120a10',card:'rgba(25,15,20,.7)',type:'gradient'},
+  cyangreen:{primary:'linear-gradient(135deg,#06b6d4,#10b981)',primaryDark:'#0891b2',glow:'rgba(6,182,212,.35)',border:'rgba(6,182,212,.15)',bg:'#080f0f',card:'rgba(10,25,20,.7)',type:'gradient'},
+  redorange:{primary:'linear-gradient(135deg,#ef4444,#f59e0b)',primaryDark:'#dc2626',glow:'rgba(239,68,68,.35)',border:'rgba(239,68,68,.15)',bg:'#100a08',card:'rgba(25,15,10,.7)',type:'gradient'},
+  bluepink:{primary:'linear-gradient(135deg,#3b82f6,#ec4899)',primaryDark:'#1d4ed8',glow:'rgba(59,130,246,.35)',border:'rgba(59,130,246,.15)',bg:'#0a0812',card:'rgba(15,10,25,.7)',type:'gradient'},
+  purpleorange:{primary:'linear-gradient(135deg,#8b5cf6,#f59e0b)',primaryDark:'#6d28d9',glow:'rgba(139,92,246,.35)',border:'rgba(139,92,246,.15)',bg:'#0f080a',card:'rgba(20,15,15,.7)',type:'gradient'},
+  pinkcyan:{primary:'linear-gradient(135deg,#ec4899,#06b6d4)',primaryDark:'#db2777',glow:'rgba(236,72,153,.35)',border:'rgba(236,72,153,.15)',bg:'#0a0810',card:'rgba(20,10,20,.7)',type:'gradient'},
+  limeblue:{primary:'linear-gradient(135deg,#84cc16,#3b82f6)',primaryDark:'#65a30d',glow:'rgba(132,204,22,.35)',border:'rgba(132,204,22,.15)',bg:'#08100a',card:'rgba(15,25,20,.7)',type:'gradient'},
+  indigoamber:{primary:'linear-gradient(135deg,#6366f1,#f59e0b)',primaryDark:'#4f46e5',glow:'rgba(99,102,241,.35)',border:'rgba(99,102,241,.15)',bg:'#0a0814',card:'rgba(15,12,30,.7)',type:'gradient'}
+};
+
+const themeOptions = [
+  { id:'purple', label:'Purple', color:'#8b5cf6' },
+  { id:'blue', label:'Blue', color:'#3b82f6' },
+  { id:'green', label:'Green', color:'#10b981' },
+  { id:'red', label:'Red', color:'#ef4444' },
+  { id:'orange', label:'Orange', color:'#f59e0b' },
+  { id:'pink', label:'Pink', color:'#ec4899' },
+  { id:'cyan', label:'Cyan', color:'#06b6d4' },
+  { id:'white', label:'White', color:'#e2e8f0' },
+  { id:'lime', label:'Lime', color:'#84cc16' },
+  { id:'indigo', label:'Indigo', color:'#6366f1' },
+  { id:'teal', label:'Teal', color:'#14b8a6' },
+  { id:'redblue', label:'Red-Blue', color:'linear-gradient(135deg,#ef4444,#3b82f6)', isGradient:true },
+  { id:'purplegreen', label:'Purple-Green', color:'linear-gradient(135deg,#8b5cf6,#10b981)', isGradient:true },
+  { id:'orangepink', label:'Orange-Pink', color:'linear-gradient(135deg,#f59e0b,#ec4899)', isGradient:true },
+  { id:'cyangreen', label:'Cyan-Green', color:'linear-gradient(135deg,#06b6d4,#10b981)', isGradient:true },
+  { id:'redorange', label:'Red-Orange', color:'linear-gradient(135deg,#ef4444,#f59e0b)', isGradient:true },
+  { id:'bluepink', label:'Blue-Pink', color:'linear-gradient(135deg,#3b82f6,#ec4899)', isGradient:true },
+  { id:'purpleorange', label:'Purple-Orange', color:'linear-gradient(135deg,#8b5cf6,#f59e0b)', isGradient:true },
+  { id:'pinkcyan', label:'Pink-Cyan', color:'linear-gradient(135deg,#ec4899,#06b6d4)', isGradient:true },
+  { id:'limeblue', label:'Lime-Blue', color:'linear-gradient(135deg,#84cc16,#3b82f6)', isGradient:true },
+  { id:'indigoamber', label:'Indigo-Amber', color:'linear-gradient(135deg,#6366f1,#f59e0b)', isGradient:true }
+];
+
+let currentTheme = localStorage.getItem('gleipnirTheme') || 'purple';
+function applyTheme(id) {
+  const t = themes[id]; if (!t) return;
+  const r = document.documentElement;
+  r.style.setProperty('--primary', t.primary);
+  r.style.setProperty('--primary-dark', t.primaryDark);
+  r.style.setProperty('--glow', t.glow);
+  r.style.setProperty('--border', t.border);
+  r.style.setProperty('--bg', t.bg);
+  r.style.setProperty('--card', t.card);
+  currentTheme = id; localStorage.setItem('gleipnirTheme', id);
+  const el = document.getElementById('themeCurrentColor');
+  if (el) { const opt = themeOptions.find(o => o.id === id); el.style.background = opt ? opt.color : t.primary; }
+  document.querySelectorAll('.color-option').forEach(e => e.classList.toggle('active', e.dataset.theme === id));
+  document.getElementById('colorPopup').classList.remove('open');
+}
+function toggleThemePopup() {
+  const p = document.getElementById('colorPopup'); p.classList.toggle('open');
+  document.getElementById('colorGrid').innerHTML = themeOptions.map(o =>
+    `<div class="color-option ${o.id === currentTheme ? 'active' : ''} ${o.isGradient ? 'gradient' : ''}" style="background:${o.color};${o.isGradient ? 'border-width:3px;' : ''}" data-theme="${o.id}" onclick="applyTheme('${o.id}')" title="${o.label}"></div>`
+  ).join('');
+}
+applyTheme(currentTheme);
+
+// ============================================================
+// SPLASH
+// ============================================================
+let splashShown = false;
+function showSplash() {
+  const splash = document.getElementById('splash-screen');
+  const video = document.getElementById('splash-video');
+  if (!splash) return;
+  splash.classList.add('active');
+  if (video) { video.src = SPLASH_VIDEO_URL; video.play().catch(() => {}); }
+  splashShown = false;
+  setTimeout(() => { if (splash.classList.contains('active')) skipSplash(); }, 5000);
+}
+function skipSplash() {
+  const splash = document.getElementById('splash-screen');
+  const video = document.getElementById('splash-video');
+  if (!splash) return;
+  splash.classList.remove('active');
+  if (video) video.pause();
+  splashShown = true;
+  document.getElementById('loginPage').classList.remove('active');
+  document.getElementById('mainApp').classList.add('active');
+  initWebSocket();
+  navigateTo('home');
+  isServerOnline = true;
+  updateServerStatus(true);
+}
+
+// ============================================================
+// SERVER SELECTION
+// ============================================================
+async function loadServerList() {
+  const el = document.getElementById('serverList');
+  el.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:20px;">⏳ Memuat daftar server...</div>`;
+  let servers = [], fallbackUsed = false;
+  try {
+    const r = await fetch(CONFIG_URL, { cache: 'no-store', mode: 'cors' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const text = await r.text();
+    serverConfig = JSON.parse(text);
+    servers = serverConfig.servers || [];
+  } catch (e) {
+    console.error('[CONFIG] fetch failed:', e);
+    servers = [{ name: 'Server 1', detail: 'Online', apiBaseUrl: 'http://networking.fkri-tech.biz.id:2297', webSocketUrl: 'ws://networking.fkri-tech.biz.id:2297' }];
+    serverConfig = { servers };
+    fallbackUsed = true;
+  }
+  if (!servers.length) {
+    el.innerHTML = `<div style="text-align:center;color:#ef4444;font-size:12px;padding:20px;">❌ Tidak ada server di config</div>`;
+    return;
+  }
+  el.innerHTML = servers.map((s, i) => `
+    <div onclick="selectServer(${i})" style="display:flex;align-items:center;gap:14px;padding:16px 18px;background:rgba(255,255,255,.03);border:1.5px solid var(--border);border-radius:14px;cursor:pointer;transition:all .3s;"
+         onmouseover="this.style.borderColor='var(--primary)';this.style.background='rgba(139,92,246,.06)';"
+         onmouseout="this.style.borderColor='var(--border)';this.style.background='rgba(255,255,255,.03)';">
+      <div style="width:44px;height:44px;border-radius:12px;background:rgba(139,92,246,.08);display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:18px;"><i class="fas fa-server"></i></div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:14px;">${escapeHtml(s.name || 'Server ' + (i+1))}</div>
+        <div style="font-size:11px;color:var(--muted);">Pilih server ini</div>
+      </div>
+      <div style="padding:4px 12px;border-radius:20px;font-size:10px;font-weight:700;background:rgba(16,185,129,.12);color:#10b981;white-space:nowrap;">${escapeHtml(s.detail || 'Online')}</div>
+    </div>
+  `).join('');
+  if (fallbackUsed) {
+    const note = document.createElement('div');
+    note.style.cssText = 'font-size:10px;color:#fbbf24;text-align:center;margin-top:10px;padding:8px;background:rgba(251,191,36,.06);border-radius:10px;border:1px solid rgba(251,191,36,.15);';
+    note.textContent = '⚠️ Config gagal dimuat — pakai server fallback';
+    el.appendChild(note);
+  }
+}
+function selectServer(index) {
+  const s = serverConfig?.servers?.[index]; if (!s || !s.apiBaseUrl) return;
+  serverUrl = s.apiBaseUrl.replace(/\/+$/, '');
+  serverName = s.name || 'Server';
+  localStorage.setItem('serverUrl', serverUrl);
+  localStorage.setItem('serverName', serverName);
+  state.serverName = serverName;
+  document.getElementById('selectedServerName').textContent = serverName;
+  document.getElementById('serverStep').style.display = 'none';
+  document.getElementById('loginStep').style.display = 'block';
+  checkServerBeforeLogin();
+}
+function backToServerStep() {
+  document.getElementById('loginStep').style.display = 'none';
+  document.getElementById('serverStep').style.display = 'block';
+  loadServerList();
+}
+async function checkServerBeforeLogin() {
+  const dot = document.getElementById('statusDot'), txt = document.getElementById('statusText');
+  dot.className = 'status-dot checking'; txt.textContent = 'Mengecek server...';
+  try {
+    await fetch(`${serverUrl}/validate`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username: '_ping', password: '_ping', version: '3.0', androidId: 'ping' }) });
+    dot.className = 'status-dot online'; txt.textContent = 'Server online ✅';
+  } catch (e) { dot.className = 'status-dot offline'; txt.textContent = 'Server offline ❌'; }
+}
+function updateServerStatus(online) {
+  const d = document.getElementById('statusDot'), t = document.getElementById('statusText'); if (!d || !t) return;
+  d.className = 'status-dot ' + (online ? 'online' : 'offline');
+  t.textContent = online ? 'Server online ✅' : 'Server offline ❌';
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+function showMessage(text, type='error') {
+  const el = document.getElementById('messageArea');
+  el.textContent = text; el.className = type === 'error' ? 'error-msg' : 'success-msg';
+}
+async function handleAuth() {
+  if (!serverUrl) return showMessage('Pilih server dulu', 'error');
+  const username = document.getElementById('usernameInput').value.trim();
+  const password = document.getElementById('passwordInput').value.trim();
+  const btn = document.getElementById('authBtn');
+  if (!username || !password) return showMessage('Username dan password wajib diisi!', 'error');
+  btn.disabled = true; btn.innerHTML = '<span class="loading-spinner"></span> Loading...';
+  try {
+    const res = await fetch(`${serverUrl}/validate`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username, password, version: '3.0', androidId: deviceId }) });
+    const data = await res.json();
+    if (!data.valid) showMessage('❌ ' + (data.message || 'Username/password salah'), 'error');
+    else if (data.expired) showMessage('❌ Akun expired. Hubungi owner.', 'error');
+    else {
+      localStorage.setItem('token', data.key);
+      localStorage.setItem('username', username);
+      localStorage.setItem('role', data.role || 'member');
+      localStorage.setItem('expiredDate', data.expiredDate || '');
+      localStorage.setItem('pairId', data.pairId || '');
+      state.token = data.key; state.username = username; state.role = data.role || 'member';
+      state.expiredDate = data.expiredDate || ''; state.pairId = data.pairId || '';
+      state.bugs = data.listBug || []; state.ddos = data.listDDoS || [];
+      state.payloads = data.listPayload || []; state.news = data.news || [];
+      // ─── CACHE BUG KE LOCALSTORAGE ───
+      try {
+        localStorage.setItem('listBug', JSON.stringify(data.listBug || []));
+        localStorage.setItem('listDDoS', JSON.stringify(data.listDDoS || []));
+        localStorage.setItem('listPayload', JSON.stringify(data.listPayload || []));
+        localStorage.setItem('news', JSON.stringify(data.news || []));
+      } catch(e) {}
+      showMessage(`✅ Selamat datang, ${username}!`, 'success');
+      setTimeout(() => { showSplash(); }, 600);
+    }
+  } catch (e) { showMessage('❌ Server offline. Cek koneksi atau pilih server lain.', 'error'); }
+  btn.disabled = false; btn.innerHTML = '<i class="fas fa-arrow-right"></i> Sign in';
+}
+async function checkServer() {
+  if (!state.token || !state.username) return false;
+  try {
+    const r = await fetch(`${serverUrl}/myInfo?username=${encodeURIComponent(state.username)}&password=&androidId=${encodeURIComponent(deviceId)}&key=${encodeURIComponent(state.token)}`);
+    const d = await r.json();
+    if (d.valid && !d.expired) {
+      isServerOnline = true; updateServerStatus(true);
+      if (d.listBug && d.listBug.length) {
+        state.bugs = d.listBug;
+        try { localStorage.setItem('listBug', JSON.stringify(d.listBug)); } catch(e) {}
+      }
+      if (d.news) state.news = d.news;
+      return true;
+    }
+    if (d.expired) { showToast('⚠️ Akun expired', 'warning'); return false; }
+    if (d.reason === 'session' || d.reason === 'device') { forceLogout('Sesi tidak valid / login di device lain'); return false; }
+    return false;
+  } catch (e) { isServerOnline = false; updateServerStatus(false); return false; }
+}
+function forceLogout(reason) {
+  showToast('❌ ' + reason, 'error');
+  ['token','username','role','expiredDate','pairId','listBug','listDDoS','listPayload','news'].forEach(k => localStorage.removeItem(k));
+  state.token = ''; state.username = ''; state.bugs = []; state.ddos = []; state.payloads = []; state.news = [];
+  document.getElementById('mainApp').classList.remove('active');
+  document.getElementById('loginPage').classList.add('active');
+  if (ws) { try { ws.close(); } catch(e){} ws = null; }
+}
+function initWebSocket() {
+  if (ws && ws.readyState === WebSocket.OPEN) return;
+  const wsUrl = serverUrl.replace(/^http/, 'ws');
+  ws = new WebSocket(wsUrl);
+  ws.onopen = () => { ws.send(JSON.stringify({ type:'sessionCheck', key: state.token, androidId: deviceId })); ws.send(JSON.stringify({ type:'auth', key: state.token })); };
+  ws.onmessage = (ev) => {
+    let data; try { data = JSON.parse(ev.data); } catch(e){ return; }
+    if (data.type === 'forceLogout') return forceLogout(data.reason || 'Sesi berakhir');
+    if (data.type === 'chat') { state.globalMessages.push(data.message); if (state.page === 'chat') renderGlobalChat(); }
+    if (data.type === 'messages') { state.globalMessages = data.messages || []; if (state.page === 'chat') renderGlobalChat(); }
+  };
+  ws.onclose = () => { ws = null; if (state.token) setTimeout(initWebSocket, 5000); };
+  ws.onerror = () => {};
+}
+
+// ============================================================
+// NAV
+// ============================================================
+function navigateTo(page) {
+  state.page = page; state.subPage = null;
+  document.getElementById('backBtn').style.display = 'none';
+  document.querySelectorAll('.nav-item').forEach(b => { b.style.color = 'var(--muted)'; b.classList.remove('active'); });
+  const navBtn = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (navBtn) { navBtn.style.color = 'var(--primary)'; navBtn.classList.add('active'); }
+  switch (page) {
+    case 'home': renderHome(); break;
+    case 'whatsapp': renderWhatsAppMenu(); break;
+    case 'tools': renderTools(); break;
+    case 'admin': renderAdmin(); break;
+    case 'chat': renderGlobalChat(); break;
+  }
+}
+function navigateToSub(subId) {
+  state.subPage = subId;
+  document.getElementById('backBtn').style.display = 'block';
+  if (state.page === 'whatsapp') renderWhatsAppSub(subId);
+  else renderToolDetail(subId);
+}
+function goBack() {
+  if (state.subPage) {
+    state.subPage = null;
+    document.getElementById('backBtn').style.display = 'none';
+    if (state.page === 'whatsapp') renderWhatsAppMenu();
+    else renderTools();
+  } else navigateTo('home');
+}
+
+// ============================================================
+// HOME
+// ============================================================
+function renderHome() {
+  const totalBugs = (state.bugs || []).length;
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const dateStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const srvName = state.serverName || serverName || 'Server';
+
+  document.getElementById('pageContent').innerHTML = `
+    <div class="video-header">
+      <video src="${BANNER_VIDEO_URL}" autoplay muted loop playsinline></video>
+      <div class="overlay-text"><div class="title">GLEIP<span>NIR</span></div></div>
+    </div>
+    <div class="live-clock" id="liveClock">${timeStr}</div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:16px;">${dateStr}</div>
+    <div class="account-card">
+      <div class="account-avatar">${(state.username || '?')[0].toUpperCase()}</div>
+      <div class="account-info">
+        <div class="name">${escapeHtml(state.username)}</div>
+        <div class="role">${state.role} <span class="badge">${state.role}</span></div>
+        <div class="session">pairId: ${escapeHtml(state.pairId || '-')}</div>
+        <div class="expiry">exp: ${escapeHtml(state.expiredDate || '-')}</div>
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card"><div class="label">Total Bugs</div><div class="value">${totalBugs}</div></div>
+      <div class="info-card"><div class="label">DDoS Method</div><div class="value">${(state.ddos||[]).length}</div></div>
+      <div class="info-card"><div class="label">Payload</div><div class="value">${(state.payloads||[]).length}</div></div>
+      <div class="info-card"><div class="label">Server</div><div class="value" style="font-size:14px;">${escapeHtml(srvName)}</div></div>
+    </div>
+    <div class="sholat-grid" id="sholatGrid"></div>
+    <div class="weather-widget" id="weatherWidget"></div>
+    ${(state.news||[]).map(n => `
+      <div class="glass-card">
+        ${n.image ? `<img src="${n.image}" style="width:100%;border-radius:12px;margin-bottom:8px;">` : ''}
+        ${n.title ? `<div style="font-weight:700;">${escapeHtml(n.title)}</div>` : ''}
+        <div style="font-size:12px;color:var(--muted);">${escapeHtml(n.desc || '')}</div>
+      </div>
+    `).join('')}
+    <div class="vinyl-container">
+      <div class="vinyl-record ${state.isPlaying ? 'spinning' : ''}" id="vinylRecord">
+        <div class="vinyl-label"><i class="fas fa-music"></i></div>
+        <div class="vinyl-groove"></div><div class="vinyl-groove"></div><div class="vinyl-groove"></div>
+      </div>
+      <div class="vinyl-arm"></div>
+      <div class="vinyl-info">
+        <div class="vinyl-title" id="vinylTitle">${escapeHtml(state.currentTrack?.name || 'Belum ada lagu')}</div>
+        <div class="vinyl-artist" id="vinylArtist">${escapeHtml(state.currentTrack?.artists || 'Pilih lagu di bawah')}</div>
+        <div class="vinyl-progress">
+          <div class="vinyl-progress-bar"><div class="vinyl-progress-fill" id="vinylProgress" style="width:0%;"></div></div>
+          <div class="vinyl-time"><span id="vinylCurrentTime">0:00</span><span id="vinylTotalTime">${state.currentTrack ? formatDuration(state.currentTrack.duration_ms) : '0:00'}</span></div>
+        </div>
+        <div class="vinyl-controls">
+          <button onclick="prevTrack()" class="vinyl-btn"><i class="fas fa-backward"></i></button>
+          <button onclick="togglePlay()" class="vinyl-btn vinyl-play-btn" id="vinylPlayBtn"><i class="fas ${state.isPlaying ? 'fa-pause' : 'fa-play'}"></i></button>
+          <button onclick="nextTrack()" class="vinyl-btn"><i class="fas fa-forward"></i></button>
+        </div>
+        <div class="audio-player-custom"><audio id="vinylAudio" controls preload="metadata" src="${state.currentTrack?.preview_url || ''}"></audio></div>
+      </div>
+    </div>
+    <div style="margin-bottom:16px;">
+      ${state.songs.map((s, i) => `
+        <div class="search-result-item" onclick="playTrack(${i})">
+          <div class="s-cover"><i class="fas ${state.currentTrack?.id === s.id ? 'fa-play' : 'fa-music'}"></i></div>
+          <div class="s-info"><div class="s-title">${escapeHtml(s.name)}</div><div class="s-artist">${escapeHtml(s.artists)}</div></div>
+          <div class="s-dur">${formatDuration(s.duration_ms)}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:12px;">🎬 Anime</div>
+    <div class="anime-grid">
+      ${state.animeList.map(a => `
+        <div class="anime-card" onclick="openAnime('${escapeHtml(a.title)}')">
+          <div class="anime-cover" style="background-image:url('${a.cover}');background-size:cover;background-position:center;"></div>
+          <div class="anime-info">
+            <div class="a-title">${escapeHtml(a.title)}</div>
+            <div class="a-meta"><span>${a.eps} eps</span><span>⭐ ${a.rating}</span></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="credits"><div class="title">GLEIPNIR</div><div class="sub">v7.0 · Premium · Powered by ZmZ</div></div>
+  `;
+  setupVinylAudio();
+  if (window._clockInterval) clearInterval(window._clockInterval);
+  window._clockInterval = setInterval(() => {
+    const el = document.getElementById('liveClock');
+    if (el) el.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }, 1000);
+  renderSholat();
+  renderWeather();
+}
+
+function setupVinylAudio() {
+  const audio = document.getElementById('vinylAudio'); if (!audio) return;
+  audio.addEventListener('timeupdate', () => {
+    const p = (audio.currentTime / audio.duration) * 100 || 0;
+    const fill = document.getElementById('vinylProgress'); if (fill) fill.style.width = p + '%';
+    const cur = document.getElementById('vinylCurrentTime'); if (cur) cur.textContent = formatDuration(audio.currentTime * 1000);
+  });
+  audio.addEventListener('play', () => {
+    state.isPlaying = true;
+    const pb = document.getElementById('vinylPlayBtn'); if (pb) pb.innerHTML = '<i class="fas fa-pause"></i>';
+    const vr = document.getElementById('vinylRecord'); if (vr) vr.classList.add('spinning');
+  });
+  audio.addEventListener('pause', () => {
+    state.isPlaying = false;
+    const pb = document.getElementById('vinylPlayBtn'); if (pb) pb.innerHTML = '<i class="fas fa-play"></i>';
+    const vr = document.getElementById('vinylRecord'); if (vr) vr.classList.remove('spinning');
+  });
+  audio.addEventListener('ended', () => nextTrack());
+}
+function playTrack(i) {
+  const s = state.songs[i]; if (!s) return;
+  state.currentTrack = s;
+  const audio = document.getElementById('vinylAudio'); if (audio) { audio.src = s.preview_url; audio.play().catch(()=>{}); }
+  const vt = document.getElementById('vinylTitle'); if (vt) vt.textContent = s.name;
+  const va = document.getElementById('vinylArtist'); if (va) va.textContent = s.artists;
+  const vtt = document.getElementById('vinylTotalTime'); if (vtt) vtt.textContent = formatDuration(s.duration_ms);
+  document.querySelectorAll('.search-result-item').forEach((el, idx) => {
+    const c = el.querySelector('.s-cover'); if (c) c.innerHTML = `<i class="fas ${idx === i ? 'fa-play' : 'fa-music'}"></i>`;
+  });
+}
+function togglePlay() { const a = document.getElementById('vinylAudio'); if (!a) return; if (a.paused) a.play().catch(()=>{}); else a.pause(); }
+function nextTrack() { const idx = state.songs.findIndex(s => s.id === state.currentTrack?.id); playTrack((idx + 1) % state.songs.length); }
+function prevTrack() { const idx = state.songs.findIndex(s => s.id === state.currentTrack?.id); playTrack((idx - 1 + state.songs.length) % state.songs.length); }
+
+function renderSholat() {
+  const el = document.getElementById('sholatGrid'); if (!el) return;
+  const times = [
+    { name: 'Subuh', time: '04:30' }, { name: 'Dzuhur', time: '12:00' },
+    { name: 'Ashar', time: '15:15' }, { name: 'Maghrib', time: '18:00' }, { name: 'Isya', time: '19:15' }
+  ];
+  const now = new Date(); const nowMin = now.getHours()*60 + now.getMinutes();
+  let next = null;
+  times.forEach(t => { const [h,m] = t.time.split(':').map(Number); const tMin = h*60+m; if (!next && tMin > nowMin) next = t; });
+  el.innerHTML = times.map(t => {
+    const [h,m] = t.time.split(':').map(Number); const tMin = h*60+m;
+    let cls = 'passed';
+    if (tMin > nowMin) cls = next && t.name === next.name ? 'next' : '';
+    else if (nowMin - tMin < 60) cls = 'current';
+    return `<div class="sholat-item"><div class="sholat-name">${t.name}</div><div class="sholat-time ${cls}">${t.time}</div></div>`;
+  }).join('') + (next ? `<div class="sholat-next">Sholat berikutnya: <strong>${next.name} ${next.time}</strong></div>` : '');
+}
+function renderWeather() {
+  const el = document.getElementById('weatherWidget'); if (!el) return;
+  el.innerHTML = `
+    <div class="weather-icon"><i class="fas fa-cloud-sun"></i></div>
+    <div class="weather-info">
+      <div class="weather-temp">28°C</div>
+      <div class="weather-desc">Cerah berawan · Jakarta</div>
+      <div class="weather-details">
+        <span><i class="fas fa-droplet"></i> 65%</span>
+        <span><i class="fas fa-wind"></i> 12 km/h</span>
+        <span><i class="fas fa-eye"></i> 10 km</span>
+      </div>
+    </div>
+  `;
+}
+function openAnime(title) { showToast('🎬 ' + title + ' — fitur streaming belum tersedia di backend', 'info'); }
+
+// ============================================================
+// WA MENU
+// ============================================================
+const WA_MENU = [
+  { id:'pairing', name:'Pairing Sender', desc:'Tambah sender via pairing code', icon:'fa-link' },
+  { id:'kirimbug', name:'Kirim Bug',      desc:'Kirim bug ke target',            icon:'fa-bug' },
+  { id:'spamcall', name:'Spam Call',      desc:'Spam call ke target',            icon:'fa-phone-volume' },
+  { id:'ceknomor', name:'Cek Nomor',      desc:'Info nomor WhatsApp',            icon:'fa-magnifying-glass' }
+];
+
+function renderWhatsAppMenu() {
+  document.getElementById('pageContent').innerHTML = `
+    <div class="gateway-header">
+      <div class="left">
+        <div class="icon-box"><i class="fab fa-whatsapp"></i></div>
+        <div><h2>WhatsApp</h2><p>Pilih fitur</p></div>
+      </div>
+      <div class="badge-owner">${state.role.toUpperCase()}</div>
+    </div>
+    <div class="gateway-list">
+      ${WA_MENU.map(t => `
+        <div class="gateway-item" onclick="navigateToSub('${t.id}')">
+          <div class="g-icon"><i class="fas ${t.icon}"></i></div>
+          <div class="g-info"><h3>${t.name}</h3><p>${t.desc}</p></div>
+          <div class="g-arrow"><i class="fas fa-chevron-right"></i></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('backBtn').style.display = 'none';
+}
+
+// ============================================================
+// REFRESH BUG LIST — state → localStorage → fetch /myInfo
+// ============================================================
+async function refreshBugList() {
+  // 1. state udah ada?
+  if ((state.bugs || []).length > 0) return true;
+
+  // 2. coba cache localStorage
+  try {
+    const cached = JSON.parse(localStorage.getItem('listBug') || '[]');
+    if (Array.isArray(cached) && cached.length) {
+      state.bugs = cached;
+      state.ddos = JSON.parse(localStorage.getItem('listDDoS') || '[]');
+      state.payloads = JSON.parse(localStorage.getItem('listPayload') || '[]');
+      state.news = JSON.parse(localStorage.getItem('news') || '[]');
+      return true;
+    }
+  } catch(e) {}
+
+  // 3. fallback fetch /myInfo
+  try {
+    const r = await fetch(`${serverUrl}/myInfo?username=${encodeURIComponent(state.username)}&password=&androidId=${encodeURIComponent(deviceId)}&key=${encodeURIComponent(state.token)}`);
+    const d = await r.json();
+    if (d.valid && Array.isArray(d.listBug) && d.listBug.length) {
+      state.bugs = d.listBug;
+      state.ddos = d.listDDoS || state.ddos;
+      state.payloads = d.listPayload || state.payloads;
+      try {
+        localStorage.setItem('listBug', JSON.stringify(state.bugs));
+        localStorage.setItem('listDDoS', JSON.stringify(state.ddos));
+        localStorage.setItem('listPayload', JSON.stringify(state.payloads));
+      } catch(e) {}
+      return true;
+    }
+  } catch (e) { console.error('[BUG] myInfo failed:', e); }
+
+  return false;
+}
+
+function renderBugListUI() {
+  const wrap = document.getElementById('bugListWrap');
+  if (!wrap) return;
+
+  if (!state.bugs || !state.bugs.length) {
+    wrap.innerHTML = `
+      <div style="font-size:12px;color:#fbbf24;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);border-radius:10px;padding:12px;line-height:1.6;text-align:center;">
+        ⚠️ Daftar bug belum termuat.<br>
+        <button onclick="reloadBugList()" style="margin-top:8px;padding:8px 20px;background:var(--primary);border:none;border-radius:8px;color:#fff;font-weight:700;cursor:pointer;font-size:12px;">
+          <i class="fas fa-sync"></i> Muat Ulang
+        </button>
+      </div>`;
+    return;
+  }
+
+  wrap.innerHTML = `
+    <div class="bug-scroll-wrapper">
+      <div class="bug-scroll-inner" id="bugList">
+        ${state.bugs.map(b => `
+          <div class="bug-select-item-h ${b.bug_id === state.selectedBug ? 'active' : ''}" data-bug="${b.bug_id}" onclick="selectBug('${b.bug_id}', this)">
+            <div class="b-name">${escapeHtml(b.bug_name || b.bug_id)}</div>
+            <div class="b-id">${escapeHtml(b.bug_id)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-top:6px;text-align:right;">Total: ${state.bugs.length} bug</div>
+  `;
+
+  if (!state.bugs.find(b => b.bug_id === state.selectedBug)) {
+    state.selectedBug = state.bugs[0].bug_id;
+    const first = document.querySelector(`#bugList .bug-select-item-h[data-bug="${state.selectedBug}"]`);
+    if (first) first.classList.add('active');
+  }
+}
+
+async function reloadBugList() {
+  state.bugs = [];
+  try { localStorage.removeItem('listBug'); } catch(e) {}
+  const wrap = document.getElementById('bugListWrap');
+  if (wrap) wrap.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">⏳ Memuat bug...</div>`;
+  await refreshBugList();
+  renderBugListUI();
+}
+
+// ============================================================
+// SENDER PICKER
+// ============================================================
+function renderSenderPicker() {
+  const el = document.getElementById('senderPicker');
+  if (!el) return;
+  const list = loadSenders();
+  if (!list.length) {
+    el.innerHTML = `<div style="font-size:11px;color:#fbbf24;background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);border-radius:10px;padding:10px 12px;line-height:1.6;">
+      ⚠️ Belum ada sender. <span style="color:var(--primary);cursor:pointer;text-decoration:underline;" onclick="navigateToSub('pairing')">Tambah sender di Pairing</span> dulu.
+    </div>`;
+    return;
+  }
+  const active = list.filter(s => s.status === 'active');
+  el.innerHTML = `
+    <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Pilih Sender (${active.length} active / ${list.length} total)</div>
+    <div class="bug-scroll-wrapper">
+      <div class="bug-scroll-inner">
+        ${list.map(s => `
+          <div class="bug-select-item-h ${state.selectedSender === s.number ? 'active' : ''}" onclick="selectSender('${s.number}', this)" style="min-width:130px;${s.status !== 'active' ? 'opacity:.55;' : ''}">
+            <div class="b-name" style="font-size:11px;">${escapeHtml(s.name || 'Sender')}</div>
+            <div class="b-id">${escapeHtml(s.number)}</div>
+            <div style="font-size:8px;margin-top:2px;color:${s.status === 'active' ? '#10b981' : '#fbbf24'};font-weight:700;">${s.status === 'active' ? '● ACTIVE' : '○ PENDING'}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+function selectSender(number, el) {
+  state.selectedSender = number;
+  document.querySelectorAll('#senderPicker .bug-select-item-h').forEach(e => e.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+// ============================================================
+// WA SUB-PAGES
+// ============================================================
+function renderWhatsAppSub(subId) {
+  const c = document.getElementById('pageContent');
+  if (subId === 'pairing') {
+    c.innerHTML = `
+      <div class="gateway-header">
+        <div class="left"><div class="icon-box"><i class="fas fa-link"></i></div>
+        <div><h2>Pairing Sender</h2><p>Add sender via pairing code</p></div></div>
+      </div>
+      <div class="glass-card">
+        <h3 style="font-size:14px;margin-bottom:4px;">📱 Add Sender</h3>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:12px;">Input nomor → minta pairing code → masukkan di WhatsApp → sender online.</p>
+        <div class="sender-input-row">
+          <input type="text" id="pairNumber" placeholder="628xxxxxxxxxx" inputmode="numeric">
+          <button onclick="doGetPairing()"><i class="fas fa-link"></i> Pair</button>
+        </div>
+        <div class="sender-list" id="senderList"></div>
+        <div class="sender-actions">
+          <button class="btn-sm primary" onclick="syncSenderStatus()"><i class="fas fa-sync"></i> Sync Status</button>
+          <button class="btn-sm outline" onclick="clearSenders()"><i class="fas fa-trash"></i> Clear All</button>
+        </div>
+      </div>
+    `;
+    renderSenderList();
+  } else if (subId === 'kirimbug') {
+    c.innerHTML = `
+      <div class="gateway-header">
+        <div class="left"><div class="icon-box"><i class="fas fa-bug"></i></div>
+        <div><h2>Kirim Bug</h2><p>Kirim bug ke target</p></div></div>
+      </div>
+      <div class="bug-toggle">
+        <button class="toggle-btn ${state.targetMode === 'phone' ? 'active' : ''}" id="modePhone" onclick="setBugMode('phone')">📱 Phone</button>
+        <button class="toggle-btn ${state.targetMode === 'target' ? 'active' : ''}" id="modeTarget" onclick="setBugMode('target')">🎯 Target</button>
+      </div>
+
+      <div class="glass-card">
+        <h3 style="font-size:13px;margin-bottom:10px;">📤 Sender</h3>
+        <div id="senderPicker"><div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">⏳ Memuat sender...</div></div>
+      </div>
+
+      <div class="glass-card">
+        <h3 style="font-size:13px;margin-bottom:8px;">🎯 Target</h3>
+        <div class="sender-input-row">
+          <input type="text" id="bugTarget" placeholder="628xxxxxxxxxx" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h3 style="font-size:13px;margin-bottom:10px;">💥 Pilih Bug</h3>
+        <div id="bugListWrap">
+          <div style="text-align:center;color:var(--muted);font-size:12px;padding:10px;">⏳ Memuat bug...</div>
+        </div>
+        <button class="btn-glow w-full" style="margin-top:14px;" onclick="waSendBug()"><i class="fas fa-paper-plane"></i> KIRIM BUG</button>
+        <div id="bugResult" style="font-size:12px;color:var(--muted);margin-top:10px;"></div>
+      </div>
+    `;
+    renderSenderPicker();
+    refreshBugList().then(() => {
+      renderBugListUI();
+    });
+  } else if (subId === 'spamcall') {
+    c.innerHTML = `
+      <div class="gateway-header">
+        <div class="left"><div class="icon-box"><i class="fas fa-phone-volume"></i></div>
+        <div><h2>Spam Call</h2><p>Spam call ke target</p></div></div>
+      </div>
+      <div class="glass-card">
+        <div class="sender-input-row">
+          <input type="text" id="callTarget" placeholder="628xxxxxxxxxx" inputmode="numeric">
+          <input type="number" id="callQty" placeholder="Qty" value="1" min="1" max="10" style="max-width:80px;">
+          <button onclick="waSpamCall()">Call</button>
+        </div>
+        <div id="callResult" style="font-size:12px;color:var(--muted);margin-top:10px;"></div>
+      </div>
+    `;
+  } else if (subId === 'ceknomor') {
+    c.innerHTML = `
+      <div class="gateway-header">
+        <div class="left"><div class="icon-box"><i class="fas fa-magnifying-glass"></i></div>
+        <div><h2>Cek Nomor</h2><p>Info nomor WhatsApp</p></div></div>
+      </div>
+      <div class="glass-card">
+        <div class="sender-input-row">
+          <input type="text" id="waNumber" placeholder="628xxxxxxxxxx" inputmode="numeric">
+          <button onclick="waGetInfo()">Cek</button>
+        </div>
+        <div id="waInfoResult" style="font-size:12px;color:var(--muted);"></div>
+      </div>
+    `;
+  }
+  document.getElementById('backBtn').style.display = 'block';
+}
+
+function setBugMode(mode) {
+  state.targetMode = mode;
+  document.getElementById('modePhone').classList.toggle('active', mode === 'phone');
+  document.getElementById('modeTarget').classList.toggle('active', mode === 'target');
+  const inp = document.getElementById('bugTarget');
+  if (inp) inp.placeholder = mode === 'phone' ? '628xxxxxxxxxx (nomor HP)' : '628xxxxxxxxxx (target)';
+}
+function selectBug(id, el) {
+  state.selectedBug = id;
+  document.querySelectorAll('#bugList .bug-select-item-h').forEach(e => e.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+async function waGetInfo() {
+  const number = document.getElementById('waNumber').value.replace(/\D/g,'');
+  const out = document.getElementById('waInfoResult');
+  if (!number) { out.textContent = 'Masukkan nomor'; return; }
+  out.textContent = '⏳ Cek...';
+  try {
+    const r = await fetch(`${serverUrl}/getInfo?key=${encodeURIComponent(state.token)}&number=${number}`);
+    const d = await r.json();
+    if (!d.valid) { out.textContent = '❌ ' + (d.message || 'Gagal'); return; }
+    out.innerHTML = `<div style="display:flex;gap:12px;align-items:center;margin-top:8px;">
+      <img src="${d.photo}" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">
+      <div><div style="color:var(--text);font-weight:600;">+${number}</div>
+      <div>${escapeHtml(d.bio)}</div>
+      <div style="font-size:10px;">${d.type} · ${d.online ? 'online' : 'offline'}</div></div></div>`;
+  } catch(e) { out.textContent = '❌ ' + e.message; }
+}
+async function waSendBug() {
+  const target = document.getElementById('bugTarget').value.replace(/\D/g,'');
+  const out = document.getElementById('bugResult');
+  if (!target) { out.textContent = 'Masukkan nomor target'; return; }
+  if (!state.selectedBug) { out.textContent = 'Pilih bug dulu'; return; }
+
+  const senders = loadSenders().filter(s => s.status === 'active');
+  if (!senders.length) {
+    out.textContent = '⚠️ Gak ada sender active. Tambah sender di halaman Pairing dulu.';
+    return;
+  }
+  if (state.selectedSender && !senders.find(s => s.number === state.selectedSender)) {
+    out.textContent = '⚠️ Sender yang dipilih gak active. Pilih sender lain.';
+    return;
+  }
+
+  out.textContent = '⏳ Mengirim...';
+  try {
+    const senderParam = state.selectedSender ? `&sender=${encodeURIComponent(state.selectedSender)}` : '';
+    const r = await fetch(`${serverUrl}/sendBug?key=${encodeURIComponent(state.token)}&bug=${state.selectedBug}&target=${target}${senderParam}`);
+    const d = await r.json();
+    if (d.cooldown) { out.textContent = `⏳ Cooldown, tunggu ${d.wait}s`; return; }
+    if (!d.sended) { out.textContent = '❌ ' + (d.message || 'Gagal kirim'); return; }
+    out.textContent = `✅ Bug ${state.selectedBug} terkirim ke ${target}` + (state.selectedSender ? ` via ${state.selectedSender}` : '') + ` (senderOn: ${d.senderOn})`;
+  } catch(e) { out.textContent = '❌ ' + e.message; }
+}
+async function waSpamCall() {
+  const target = document.getElementById('callTarget').value.replace(/\D/g,'');
+  const qty = parseInt(document.getElementById('callQty').value) || 1;
+  const out = document.getElementById('callResult');
+  if (!target) { out.textContent = 'Masukkan nomor'; return; }
+  out.textContent = '⏳ Memanggil...';
+  try {
+    const r = await fetch(`${serverUrl}/spamCall?key=${encodeURIComponent(state.token)}&target=${target}&qty=${qty}`);
+    const d = await r.json();
+    if (!d.valid) { out.textContent = '❌ ' + (d.message || 'Gagal'); return; }
+    out.textContent = `✅ ${d.total} call dimulai`;
+  } catch(e) { out.textContent = '❌ ' + e.message; }
+}
+
+// ============================================================
+// SENDER / PAIRING
+// ============================================================
+function loadSenders() { try { return JSON.parse(localStorage.getItem('senderList') || '[]'); } catch { return []; } }
+function saveSenders(list) { localStorage.setItem('senderList', JSON.stringify(list)); state.senderList = list; }
+function renderSenderList() {
+  const el = document.getElementById('senderList'); if (!el) return;
+  const list = loadSenders();
+  if (!list.length) { el.innerHTML = `<div class="sender-empty">Belum ada sender. Input nomor di atas lalu klik Pair.</div>`; return; }
+  el.innerHTML = list.map((s, i) => `
+    <div class="sender-item">
+      <div>
+        <div class="sender-name">${escapeHtml(s.name || s.number)}</div>
+        <div class="sender-number">${escapeHtml(s.number)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="sender-status ${s.status === 'active' ? 'active' : 'pending'}">${s.status === 'active' ? 'ACTIVE' : 'PENDING'}</span>
+        <span class="sender-del" onclick="removeSender(${i})"><i class="fas fa-times"></i></span>
+      </div>
+    </div>
+  `).join('');
+}
+async function doGetPairing() {
+  const numEl = document.getElementById('pairNumber');
+  const number = numEl.value.replace(/\D/g, '');
+  if (number.length < 10) return showToast('Nomor minimal 10 digit', 'error');
+  showToast('⏳ Minta pairing code...', 'info');
+  let data = null;
+  try { const r = await fetch(`${serverUrl}/getPairing`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key: state.token, number }) }); if (r.ok) data = await r.json(); } catch (e) {}
+  if (!data) { try { const r = await fetch(`${serverUrl}/getPairing?key=${encodeURIComponent(state.token)}&number=${encodeURIComponent(number)}`); if (r.ok) data = await r.json(); } catch (e) {} }
+  if (!data) return showToast('❌ /getPairing gagal — cek backend', 'error');
+  if (data.valid === false) return showToast('❌ ' + (data.message || 'Pairing gagal'), 'error');
+  const code = data.pairingCode || data.code || data.pairing_code || data.pairCode || '';
+  if (!code) return showToast('❌ Pairing code kosong di response', 'error');
+  const list = loadSenders();
+  const existing = list.find(s => s.number === number);
+  if (existing) { existing.status = 'pending'; existing.pairingCode = code; existing.pairAt = new Date().toISOString(); }
+  else { list.push({ name: 'Sender ' + number.slice(-4), number, status: 'pending', pairingCode: code, pairAt: new Date().toISOString() }); }
+  saveSenders(list); renderSenderList(); numEl.value = '';
+  showPairingPopup(code, number);
+}
+function showPairingPopup(code, number) {
+  const old = document.getElementById('pairingPopup'); if (old) old.remove();
+  const notif = document.createElement('div');
+  notif.id = 'pairingPopup';
+  notif.style.cssText = `position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;background:var(--card);backdrop-filter:blur(32px);border:1px solid var(--border);border-left:4px solid #25D366;border-radius:20px;padding:32px 28px;max-width:400px;width:90%;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.8);`;
+  notif.innerHTML = `
+    <div style="font-size:48px;margin-bottom:12px;">📱</div>
+    <div style="font-family:var(--font-display);font-size:20px;font-weight:700;color:#25D366;letter-spacing:1px;">Tautkan Perangkat Anda</div>
+    <div style="font-size:13px;color:var(--muted);margin:8px 0 16px 0;line-height:1.6;">WhatsApp mengirim notifikasi ke <b>+${number}</b>.<br>Masukkan kode di bawah ini:</div>
+    <div style="font-family:var(--font-mono);font-size:32px;font-weight:800;color:var(--primary);letter-spacing:8px;background:rgba(255,255,255,.03);padding:12px 20px;border-radius:12px;display:inline-block;margin:8px 0 16px 0;">${code}</div>
+    <div style="font-size:11px;color:var(--muted);margin-bottom:16px;line-height:1.5;">Buka WhatsApp → Settings → Linked Devices →<br>Link with Phone Number → masukkan kode</div>
+    <button onclick="confirmPairing('${number}')" style="padding:12px 36px;background:linear-gradient(135deg,#25D366,#128C7E);border:none;border-radius:12px;color:#fff;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 25px rgba(37,211,102,.3);"><i class="fas fa-check"></i> Saya sudah masukkan kode</button>
+  `;
+  document.body.appendChild(notif);
+}
+function confirmPairing(number) { const p = document.getElementById('pairingPopup'); if (p) p.remove(); showToast('✅ Cek status sender dengan tombol Sync', 'success'); }
+function removeSender(i) { const list = loadSenders(); const removed = list.splice(i, 1)[0]; saveSenders(list); renderSenderList(); showToast(`🗑️ ${removed.name || removed.number} dihapus`, 'info'); }
+function clearSenders() { if (!confirm('Hapus semua sender?')) return; saveSenders([]); renderSenderList(); showToast('Semua sender dihapus', 'info'); }
+async function syncSenderStatus() {
+  const list = loadSenders(); if (!list.length) return showToast('Belum ada sender', 'warning');
+  let active = 0;
+  for (const s of list) {
+    try {
+      const r = await fetch(`${serverUrl}/getInfo?key=${encodeURIComponent(state.token)}&number=${encodeURIComponent(s.number)}`);
+      const d = await r.json();
+      s.status = d.valid ? 'active' : 'pending'; if (d.valid) active++;
+    } catch (e) { s.status = 'pending'; }
+  }
+  saveSenders(list); renderSenderList();
+  showToast(`🔄 Sync: ${active}/${list.length} active`, 'info');
+}
+
+// ============================================================
+// TOOLS
+// ============================================================
+const BACKEND_TOOLS = [
+  { id:'raid',   name:'Raid Grup',    desc:'Raid grup WA via link',      icon:'fa-users-slash' },
+  { id:'spy',    name:'Spy Grup',     desc:'Intel grup via link',        icon:'fa-user-secret' },
+  { id:'tempip', name:'Temp IP',      desc:'Lookup IP publik',           icon:'fa-location-dot' },
+  { id:'track',  name:'IP Tracker',   desc:'Buat link tracking',         icon:'fa-link' },
+  { id:'vps',    name:'VPS / CNC',    desc:'Manage VPS & send command',  icon:'fa-server' },
+  { id:'gmail',  name:'Setup Gmail',  desc:'Gmail + App Password',       icon:'fa-envelope' },
+  { id:'unban',  name:'Unban Spam',   desc:'Kirim appeal ke WhatsApp',   icon:'fa-unlock' }
+];
+function renderTools() {
+  document.getElementById('pageContent').innerHTML = `
+    <div class="gateway-header">
+      <div class="left"><div class="icon-box"><i class="fas fa-tools"></i></div>
+      <div><h2>Tools</h2><p>Semua fitur backend</p></div></div>
+      <div class="badge-owner">${state.role.toUpperCase()}</div>
+    </div>
+    <div class="gateway-list">
+      ${BACKEND_TOOLS.map(t => `
+        <div class="gateway-item" onclick="navigateToSub('${t.id}')">
+          <div class="g-icon"><i class="fas ${t.icon}"></i></div>
+          <div class="g-info"><h3>${t.name}</h3><p>${t.desc}</p></div>
+          <div class="g-arrow"><i class="fas fa-chevron-right"></i></div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('backBtn').style.display = 'none';
+}
+function renderToolDetail(toolId) {
+  const c = document.getElementById('pageContent');
+  if (toolId === 'raid') { c.innerHTML = `<div class="glass-card"><h3 style="margin-bottom:8px;">Raid Grup</h3><p style="font-size:11px;color:var(--muted);margin-bottom:12px;">Vip/Owner/Dev only. Cooldown 500s.</p><input class="input-glow" id="raidLink" placeholder="https://chat.whatsapp.com/..."><button class="btn-glow w-full" style="margin-top:12px;" onclick="doRaid()">RAID</button><div id="raidOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div></div>`; }
+  else if (toolId === 'spy') { c.innerHTML = `<div class="glass-card"><h3 style="margin-bottom:8px;">Spy Grup</h3><input class="input-glow" id="spyLink" placeholder="https://chat.whatsapp.com/..."><button class="btn-glow w-full" style="margin-top:12px;" onclick="doSpy()">SPY</button><div id="spyOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div></div>`; }
+  else if (toolId === 'tempip') { c.innerHTML = `<div class="glass-card"><h3 style="margin-bottom:8px;">Temp IP Lookup</h3><input class="input-glow" id="tempIpInput" placeholder="8.8.8.8"><button class="btn-glow w-full" style="margin-top:12px;" onclick="doTempIp()">LOOKUP</button><div id="tempIpOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div></div>`; }
+  else if (toolId === 'track') { c.innerHTML = `<div class="glass-card"><h3 style="margin-bottom:8px;">IP Tracker</h3><input class="input-glow" id="trackRedirect" placeholder="https://google.com" value="https://google.com"><button class="btn-glow w-full" style="margin-top:12px;" onclick="doTrackCreate()">BUAT LINK</button><div id="trackOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div><button class="btn-glow outline w-full" style="margin-top:10px;" onclick="doTrackList()">Lihat Semua</button><div id="trackListOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div></div>`; }
+  else if (toolId === 'vps') { c.innerHTML = `<div class="glass-card"><h3 style="margin-bottom:8px;">VPS / CNC</h3><button class="btn-glow w-full" onclick="doMyServer()">Lihat VPS</button><div id="vpsOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div><h4 style="margin-top:16px;font-size:13px;">Tambah VPS</h4><input class="input-glow" id="vpsHost" placeholder="host/IP"><input class="input-glow" id="vpsUser" placeholder="ssh username"><input class="input-glow" id="vpsPass" placeholder="ssh password" type="password"><button class="btn-glow w-full" style="margin-top:10px;" onclick="doAddServer()">TAMBAH</button><h4 style="margin-top:16px;font-size:13px;">Kirim Command</h4><input class="input-glow" id="cmdTarget" placeholder="target IP"><input class="input-glow" id="cmdPort" placeholder="port" value="80"><input class="input-glow" id="cmdDur" placeholder="duration (s)" value="60"><button class="btn-glow danger w-full" style="margin-top:10px;" onclick="doSendCommand()">SEND</button></div>`; }
+  else if (toolId === 'gmail') { c.innerHTML = `<div class="glass-card"><h3 style="margin-bottom:8px;">Setup Gmail</h3><input class="input-glow" id="gmEmail" placeholder="gmail@gmail.com"><input class="input-glow" id="gmPass" placeholder="app password 16 digit" type="password"><button class="btn-glow w-full" style="margin-top:10px;" onclick="doGmailSetup()">SETUP</button><div id="gmOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div><button class="btn-glow outline w-full" style="margin-top:10px;" onclick="doGmailMy()">Cek Gmail Saya</button></div>`; }
+  else if (toolId === 'unban') { c.innerHTML = `<div class="glass-card"><h3 style="margin-bottom:8px;">Unban Spam</h3><input class="input-glow" id="ubNumber" placeholder="628xxxxxxxxxx"><input class="input-glow" id="ubName" placeholder="Nama"><select class="input-glow" id="ubTemplate"><option value="account_banned">Account Banned</option><option value="account_restricted">Account Restricted</option><option value="false_spam">False Spam</option></select><input class="input-glow" id="ubIter" type="number" placeholder="iterations" value="5"><button class="btn-glow w-full" style="margin-top:10px;" onclick="doUnbanSpam()">KIRIM</button><div id="ubOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div></div>`; }
+}
+async function doRaid() { const link = document.getElementById('raidLink').value; const out = document.getElementById('raidOut'); out.textContent = '⏳...'; const d = await (await fetch(`${serverUrl}/raidGroup?key=${encodeURIComponent(state.token)}&link=${encodeURIComponent(link)}`)).json(); out.textContent = d.valid ? (d.sended ? '✅ Raid dimulai' : '⚠️ ' + (d.message || 'sended=false')) : '❌ ' + d.message; }
+async function doSpy() { const link = document.getElementById('spyLink').value; const out = document.getElementById('spyOut'); out.textContent = '⏳...'; const d = await (await fetch(`${serverUrl}/spyGroup?key=${encodeURIComponent(state.token)}&link=${encodeURIComponent(link)}`)).json(); out.innerHTML = d.valid ? `<pre style="white-space:pre-wrap;font-size:11px;">${escapeHtml(JSON.stringify(d, null, 2))}</pre>` : '❌ ' + escapeHtml(d.message); }
+async function doTempIp() { const ip = document.getElementById('tempIpInput').value; const out = document.getElementById('tempIpOut'); out.textContent = '⏳...'; const d = await (await fetch(`${serverUrl}/tempIp?key=${encodeURIComponent(state.token)}&ip=${encodeURIComponent(ip)}`)).json(); out.innerHTML = d.valid ? `<pre style="white-space:pre-wrap;font-size:11px;">${escapeHtml(JSON.stringify(d, null, 2))}</pre>` : '❌ ' + escapeHtml(d.message); }
+async function doTrackCreate() { const redirect = document.getElementById('trackRedirect').value; const out = document.getElementById('trackOut'); out.textContent = '⏳...'; const d = await (await fetch(`${serverUrl}/track/create?key=${encodeURIComponent(state.token)}&redirect=${encodeURIComponent(redirect)}`)).json(); out.innerHTML = d.valid ? `<div>Link: <code>${escapeHtml(d.trackingUrl)}</code></div>` : '❌ ' + escapeHtml(d.message); }
+async function doTrackList() { const out = document.getElementById('trackListOut'); out.textContent = '⏳...'; const d = await (await fetch(`${serverUrl}/track/list?key=${encodeURIComponent(state.token)}`)).json(); out.innerHTML = d.valid ? `<pre style="white-space:pre-wrap;font-size:11px;">${escapeHtml(JSON.stringify(d, null, 2))}</pre>` : '❌ ' + escapeHtml(d.message); }
+async function doMyServer() { const out = document.getElementById('vpsOut'); out.textContent = '⏳...'; const d = await (await fetch(`${serverUrl}/myServer?key=${encodeURIComponent(state.token)}`)).json(); out.innerHTML = d.valid ? `<pre style="white-space:pre-wrap;font-size:11px;">${escapeHtml(JSON.stringify(d, null, 2))}</pre>` : '❌ ' + escapeHtml(d.error || d.message); }
+async function doAddServer() { const host = document.getElementById('vpsHost').value; const username = document.getElementById('vpsUser').value; const password = document.getElementById('vpsPass').value; const d = await (await fetch(`${serverUrl}/addServer`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key: state.token, host, username, password }) })).json(); showToast(d.success ? '✅ VPS ditambah' : '❌ ' + (d.error || d.message), d.success ? 'success' : 'error'); }
+async function doSendCommand() { const target = document.getElementById('cmdTarget').value; const port = document.getElementById('cmdPort').value; const duration = document.getElementById('cmdDur').value; const d = await (await fetch(`${serverUrl}/sendCommand`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key: state.token, target, port, duration }) })).json(); showToast(d.success ? '✅ Command sent' : '❌ ' + (d.error || d.message), d.success ? 'success' : 'error'); }
+async function doGmailSetup() { const gmail = document.getElementById('gmEmail').value; const appPassword = document.getElementById('gmPass').value; const out = document.getElementById('gmOut'); out.textContent = '⏳...'; const d = await (await fetch(`${serverUrl}/api/gmail/setup`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key: state.token, gmail, appPassword }) })).json(); out.textContent = d.valid ? '✅ ' + d.message : '❌ ' + d.message; }
+async function doGmailMy() { const out = document.getElementById('gmOut'); const d = await (await fetch(`${serverUrl}/api/gmail/my-gmail?key=${encodeURIComponent(state.token)}`)).json(); out.innerHTML = `<pre style="white-space:pre-wrap;font-size:11px;">${escapeHtml(JSON.stringify(d, null, 2))}</pre>`; }
+async function doUnbanSpam() { const number = document.getElementById('ubNumber').value; const name = document.getElementById('ubName').value; const templateId = document.getElementById('ubTemplate').value; const iterations = parseInt(document.getElementById('ubIter').value) || 5; const out = document.getElementById('ubOut'); out.textContent = '⏳...'; const d = await (await fetch(`${serverUrl}/api/unban/spam`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ key: state.token, templateId, number, name, iterations }) })).json(); out.textContent = d.valid ? '✅ ' + d.message : '❌ ' + (d.message || 'Gagal'); }
+
+// ============================================================
+// ADMIN PAGE
+// ============================================================
+function renderAdmin() {
+  const role = (state.role || '').toLowerCase();
+  const isOwner = role === 'owner' || role === 'dev';
+  const canCreate = ['owner','dev','reseller','reseller1'].includes(role);
+  const canEdit = ['owner','dev','reseller','reseller1'].includes(role);
+
+  document.getElementById('pageContent').innerHTML = `
+    <div class="gateway-header">
+      <div class="left"><div class="icon-box"><i class="fas fa-crown"></i></div>
+      <div><h2>Admin</h2><p>Manage user</p></div></div>
+      <div class="badge-owner">${state.role.toUpperCase()}</div>
+    </div>
+
+    ${canCreate ? `
+    <div class="glass-card">
+      <h3 style="margin-bottom:8px;">➕ Create Akun</h3>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:12px;">
+        ${isOwner ? 'Owner/Dev: bisa pilih role + masa aktif.' : 'Reseller: role otomatis member, max 30 hari.'}
+      </p>
+      <input class="input-glow" id="newUser" placeholder="username">
+      <input class="input-glow" id="newPass" placeholder="password" type="password">
+      ${isOwner ? `
+      <select class="input-glow" id="newRole">
+        <option value="member">member</option>
+        <option value="reseller">reseller</option>
+        <option value="admin">admin</option>
+        <option value="owner">owner</option>
+        <option value="dev">dev</option>
+      </select>
+      ` : ''}
+      <input class="input-glow" id="newDay" type="number" placeholder="masa aktif (hari)" value="30">
+      <button class="btn-glow w-full" style="margin-top:12px;" onclick="doCreateUser()">
+        <i class="fas fa-user-plus"></i> CREATE
+      </button>
+      <div id="createOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div>
+    </div>
+    ` : ''}
+
+    ${isOwner ? `
+    <div class="glass-card">
+      <h3 style="margin-bottom:8px;">👥 List User</h3>
+      <button class="btn-glow w-full" onclick="doListUsers()">
+        <i class="fas fa-list"></i> LOAD USERS
+      </button>
+      <div id="userListOut" style="font-size:12px;color:var(--muted);margin-top:10px;overflow-x:auto;"></div>
+    </div>
+    ` : ''}
+
+    ${canEdit ? `
+    <div class="glass-card">
+      <h3 style="margin-bottom:8px;">✏️ Edit Masa Aktif</h3>
+      <input class="input-glow" id="editUser" placeholder="username target">
+      <input class="input-glow" id="editDays" type="number" placeholder="tambah hari" value="30">
+      <button class="btn-glow w-full" style="margin-top:12px;" onclick="doEditUser()">
+        <i class="fas fa-calendar-plus"></i> TAMBAH HARI
+      </button>
+      <div id="editOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div>
+    </div>
+    ` : ''}
+
+    ${isOwner ? `
+    <div class="glass-card">
+      <h3 style="margin-bottom:8px;">🗑️ Hapus User</h3>
+      <input class="input-glow" id="delUser" placeholder="username target">
+      <button class="btn-glow danger w-full" style="margin-top:12px;" onclick="doDeleteUser()">
+        <i class="fas fa-trash"></i> HAPUS
+      </button>
+      <div id="delOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div>
+    </div>
+    ` : ''}
+
+    <div class="glass-card">
+      <h3 style="margin-bottom:8px;">🔑 Ganti Password</h3>
+      <input class="input-glow" id="cpUser" placeholder="username (kosongkan = akun sendiri)">
+      <input class="input-glow" id="cpOld" placeholder="password lama" type="password">
+      <input class="input-glow" id="cpNew" placeholder="password baru" type="password">
+      <button class="btn-glow w-full" style="margin-top:12px;" onclick="doChangePass()">
+        <i class="fas fa-key"></i> GANTI
+      </button>
+      <div id="cpOut" style="font-size:12px;color:var(--muted);margin-top:10px;"></div>
+    </div>
+
+    <div class="glass-card">
+      <h3 style="margin-bottom:8px;">📜 Log Aktivitas</h3>
+      <button class="btn-glow w-full" onclick="doGetLog()">
+        <i class="fas fa-history"></i> LOAD LOG
+      </button>
+      <div id="logOut" style="font-size:12px;color:var(--muted);margin-top:10px;overflow-x:auto;"></div>
+    </div>
+
+    ${isOwner ? `
+    <div class="glass-card">
+      <h3 style="margin-bottom:8px;">📱 Device Permission</h3>
+      <button class="btn-glow w-full" onclick="doListPerms()">LIST PERMS</button>
+      <div id="permOut" style="font-size:12px;color:var(--muted);margin-top:10px;overflow-x:auto;"></div>
+    </div>
+    ` : ''}
+
+    <div class="glass-card">
+      <h3 style="margin-bottom:8px;">Reset Limit Unban</h3>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Owner/Dev only.</p>
+      <button class="btn-glow w-full" onclick="doResetLimit()">RESET SEMUA LIMIT</button>
+    </div>
+  `;
+  document.getElementById('backBtn').style.display = 'none';
+}
+
+async function doCreateUser() {
+  const user = document.getElementById('newUser').value.trim();
+  const pass = document.getElementById('newPass').value.trim();
+  const day = parseInt(document.getElementById('newDay').value) || 30;
+  const roleEl = document.getElementById('newRole');
+  const role = roleEl ? roleEl.value : 'member';
+  const out = document.getElementById('createOut');
+  if (!user || !pass) { out.textContent = 'Username & password wajib'; return; }
+  out.textContent = '⏳...';
+  try {
+    const isOwner = ['owner','dev'].includes((state.role||'').toLowerCase());
+    let url;
+    if (isOwner) {
+      url = `${serverUrl}/userAdd?key=${encodeURIComponent(state.token)}&username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&role=${role}&day=${day}`;
+    } else {
+      url = `${serverUrl}/createAccount?key=${encodeURIComponent(state.token)}&newUser=${encodeURIComponent(user)}&pass=${encodeURIComponent(pass)}&day=${day}`;
+    }
+    const d = await (await fetch(url)).json();
+    if (d.valid === false || d.created === false) {
+      out.textContent = '❌ ' + (d.message || d.error || 'Gagal create');
+    } else {
+      out.textContent = '✅ User dibuat: ' + user + ' (' + (d.user?.role || role) + ')';
+    }
+  } catch (e) { out.textContent = '❌ ' + e.message; }
+}
+
+async function doListUsers() {
+  const out = document.getElementById('userListOut');
+  out.textContent = '⏳...';
+  try {
+    const d = await (await fetch(`${serverUrl}/listUsers?key=${encodeURIComponent(state.token)}`)).json();
+    if (!d.valid || d.authorized === false) { out.textContent = '❌ ' + (d.message || 'Owner only'); return; }
+    const users = d.users || [];
+    if (!users.length) { out.textContent = 'Belum ada user'; return; }
+    out.innerHTML = `
+      <table style="width:100%;font-size:11px;border-collapse:collapse;">
+        <tr style="color:var(--muted);border-bottom:1px solid var(--border);">
+          <th style="text-align:left;padding:6px;">Username</th>
+          <th style="text-align:left;padding:6px;">Role</th>
+          <th style="text-align:left;padding:6px;">Expired</th>
+        </tr>
+        ${users.map(u => `
+          <tr style="border-bottom:1px solid rgba(255,255,255,.02);">
+            <td style="padding:6px;">${escapeHtml(u.username)}</td>
+            <td style="padding:6px;">${escapeHtml(u.role || 'member')}</td>
+            <td style="padding:6px;font-family:var(--font-mono);font-size:10px;">${escapeHtml(u.expiredDate || '-')}</td>
+          </tr>
+        `).join('')}
+      </table>
+    `;
+  } catch (e) { out.textContent = '❌ ' + e.message; }
+}
+
+async function doEditUser() {
+  const user = document.getElementById('editUser').value.trim();
+  const days = parseInt(document.getElementById('editDays').value) || 30;
+  const out = document.getElementById('editOut');
+  if (!user) { out.textContent = 'Username wajib'; return; }
+  out.textContent = '⏳...';
+  try {
+    const d = await (await fetch(`${serverUrl}/editUser?key=${encodeURIComponent(state.token)}&username=${encodeURIComponent(user)}&addDays=${days}`)).json();
+    if (d.valid === false) { out.textContent = '❌ ' + (d.message || 'Gagal'); return; }
+    out.textContent = '✅ ' + (d.message || `${user} +${days} hari`);
+  } catch (e) { out.textContent = '❌ ' + e.message; }
+}
+
+async function doDeleteUser() {
+  const user = document.getElementById('delUser').value.trim();
+  const out = document.getElementById('delOut');
+  if (!user) { out.textContent = 'Username wajib'; return; }
+  if (!confirm(`Hapus user ${user}?`)) return;
+  out.textContent = '⏳...';
+  try {
+    const d = await (await fetch(`${serverUrl}/deleteUser?key=${encodeURIComponent(state.token)}&username=${encodeURIComponent(user)}`)).json();
+    if (d.valid === false) { out.textContent = '❌ ' + (d.message || 'Gagal'); return; }
+    out.textContent = '✅ ' + (d.message || `${user} dihapus`);
+  } catch (e) { out.textContent = '❌ ' + e.message; }
+}
+
+async function doChangePass() {
+  const username = document.getElementById('cpUser').value.trim() || state.username;
+  const oldPass = document.getElementById('cpOld').value;
+  const newPass = document.getElementById('cpNew').value;
+  const out = document.getElementById('cpOut');
+  if (!oldPass || !newPass) { out.textContent = 'Password lama & baru wajib'; return; }
+  out.textContent = '⏳...';
+  try {
+    const d = await (await fetch(`${serverUrl}/changepass`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ username, oldPass, newPass })
+    })).json();
+    out.textContent = d.success ? '✅ Password diganti' : '❌ ' + (d.message || 'Gagal');
+  } catch (e) { out.textContent = '❌ ' + e.message; }
+}
+
+async function doGetLog() {
+  const out = document.getElementById('logOut');
+  out.textContent = '⏳...';
+  try {
+    const d = await (await fetch(`${serverUrl}/getLog?key=${encodeURIComponent(state.token)}`)).json();
+    if (d.valid === false) { out.textContent = '❌ ' + (d.message || 'Gagal'); return; }
+    const logs = d.logs || d.data || d;
+    out.innerHTML = `<pre style="white-space:pre-wrap;font-size:10px;max-height:300px;overflow-y:auto;">${escapeHtml(JSON.stringify(logs, null, 2))}</pre>`;
+  } catch (e) { out.textContent = '❌ ' + e.message; }
+}
+
+async function doListPerms() {
+  const out = document.getElementById('permOut');
+  out.textContent = '⏳...';
+  try {
+    const d = await (await fetch(`${serverUrl}/api/device/listPerms?key=${encodeURIComponent(state.token)}`)).json();
+    if (d.valid === false) { out.textContent = '❌ ' + (d.message || 'Gagal'); return; }
+    out.innerHTML = `<pre style="white-space:pre-wrap;font-size:10px;">${escapeHtml(JSON.stringify(d, null, 2))}</pre>`;
+  } catch (e) { out.textContent = '❌ ' + e.message; }
+}
+
+async function doResetLimit() {
+  const d = await (await fetch(`${serverUrl}/api/unban/reset-limit`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ key: state.token })
+  })).json();
+  showToast(d.valid ? '✅ ' + d.message : '❌ ' + (d.message || 'Gagal'), d.valid ? 'success' : 'error');
+}
+
+// ============================================================
+// CHAT
+// ============================================================
+function renderGlobalChat() {
+  document.getElementById('pageContent').innerHTML = `
+    <div class="gateway-header">
+      <div class="left"><div class="icon-box"><i class="fas fa-comments"></i></div>
+      <div><h2>Global Chat</h2><p>Chat dengan user lain (WS)</p></div></div>
+    </div>
+    <div class="glass-card" id="chatContainer" style="max-height:400px;overflow-y:auto;">
+      ${(state.globalMessages || []).map(m => `
+        <div style="display:flex;justify-content:${m.fromMe ? 'flex-end' : 'flex-start'};margin-bottom:8px;">
+          <div style="max-width:80%;background:${m.fromMe ? 'linear-gradient(135deg,var(--primary),var(--primary-dark))' : 'rgba(255,255,255,.04)'};border-radius:14px;padding:10px 14px;font-size:13px;">
+            <div style="font-size:9px;opacity:.7;margin-bottom:2px;">${escapeHtml(m.from || '')}</div>
+            <div>${escapeHtml(m.message || '')}</div>
+          </div>
+        </div>
+      `).join('') || '<div style="text-align:center;color:var(--muted);padding:20px;">Belum ada pesan</div>'}
+    </div>
+    <div class="sender-input-row" style="margin-top:12px;">
+      <input type="text" id="chatTo" placeholder="kirim ke username">
+      <input type="text" id="chatMsg" placeholder="pesan">
+      <button onclick="sendChat()">Kirim</button>
+    </div>
+  `;
+  document.getElementById('backBtn').style.display = 'none';
+  const cc = document.getElementById('chatContainer'); if (cc) cc.scrollTop = cc.scrollHeight;
+}
+function sendChat() {
+  const to = document.getElementById('chatTo').value.trim();
+  const message = document.getElementById('chatMsg').value.trim();
+  if (!to || !message || !ws || ws.readyState !== WebSocket.OPEN) return showToast('WS belum siap / field kosong', 'error');
+  ws.send(JSON.stringify({ type: 'chat', to, message }));
+  document.getElementById('chatMsg').value = '';
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+(function initCanvas() {
+  const canvas = document.getElementById('bg-canvas'); if (!canvas) return;
+  const ctx = canvas.getContext('2d'); let w, h, particles = [];
+  function resize() { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize); resize();
+  class P { constructor(){this.reset();} reset(){this.x=Math.random()*w;this.y=Math.random()*h;this.s=Math.random()*2+.5;this.vx=(Math.random()-.5)*.6;this.vy=(Math.random()-.5)*.6;} update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>w)this.vx*=-1;if(this.y<0||this.y>h)this.vy*=-1;} draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.s,0,Math.PI*2);ctx.fillStyle='rgba(139,92,246,.5)';ctx.fill();} }
+  for (let i=0;i<80;i++) particles.push(new P());
+  function animate() { ctx.clearRect(0,0,w,h); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); }
+  animate();
+})();
+
+if (state.token && state.username) {
+  document.getElementById('loginPage').classList.remove('active');
+  document.getElementById('mainApp').classList.add('active');
+  initWebSocket();
+  navigateTo('home');
+  checkServer();
+} else {
+  document.getElementById('serverStep').style.display = 'block';
+  document.getElementById('loginStep').style.display = 'none';
+  loadServerList();
+}
+</script>
+</body>
+</html>
